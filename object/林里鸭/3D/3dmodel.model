@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" unit="millimeter" xml:lang="en-US" requiredextensions="p" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
+ <metadata name="Application">BambuStudio-02.07.01.62</metadata>
+ <metadata name="BambuStudio:3mfVersion">1</metadata>
+ <metadata name="Copyright" />
+ <metadata name="CreationDate">2026-07-19</metadata>
+ <metadata name="Description">&amp;lt;p&amp;gt;可以自己涂装的林里鸭，方便DIY涂装造型。&amp;lt;/p&amp;gt;&amp;lt;p&amp;gt;&amp;amp;nbsp;&amp;lt;/p&amp;gt;&amp;lt;p&amp;gt;古法纯手工建模，喜欢的话为我助力将万分感谢。&amp;lt;/p&amp;gt;&amp;lt;p&amp;gt;&amp;amp;nbsp;&amp;lt;/p&amp;gt;&amp;lt;boostme&amp;gt;&amp;lt;boosttitle&amp;gt;为我助力&amp;lt;/boosttitle&amp;gt;&amp;lt;/boostme&amp;gt;&amp;lt;p&amp;gt;&amp;amp;nbsp;&amp;lt;/p&amp;gt;</metadata>
+ <metadata name="Designer">想喝快乐水</metadata>
+ <metadata name="DesignerCover">1f30030d8ab580b3.png</metadata>
+ <metadata name="DesignerUserId">2639909291</metadata>
+ <metadata name="License">Standard Digital File License</metadata>
+ <metadata name="ModificationDate">2026-07-19</metadata>
+ <metadata name="Origin">original</metadata>
+ <metadata name="ProfileCover">1f30030d8ab580b3.png</metadata>
+ <metadata name="ProfileDescription">&amp;lt;p&amp;gt;无需支撑&amp;lt;/p&amp;gt;</metadata>
+ <metadata name="ProfileTitle">小鸭子</metadata>
+ <metadata name="Title">林里鸭</metadata>
+ <resources>
+  <object id="2" p:UUID="00000001-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_1.model" objectid="1" p:UUID="00010000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 -1.1920929e-07 0" />
+   </components>
+  </object>
+ </resources>
+ <build p:UUID="2c7c17d8-22b5-4d84-8835-1976022ea369">
+  <item objectid="2" p:UUID="00000002-b1ec-4553-aec9-835e5b724bb4" transform="7.92290346 -0.161670137 0.0243469157 -0.0177192085 0.324054192 7.91794192 -0.162530105 -7.91631107 0.323623728 128.03489 128.37692 22.3519563" printable="1" />
+ </build>
+<metadata name="CopyRight">[]</metadata><metadata name="ProfileUserId">2639909291</metadata><metadata name="ProfileUserName">想喝快乐水</metadata><metadata name="DesignRegion">CN</metadata><metadata name="DesignModelId">CNada1e8e5e5e446</metadata><metadata name="DesignProfileId">169592433</metadata></model>

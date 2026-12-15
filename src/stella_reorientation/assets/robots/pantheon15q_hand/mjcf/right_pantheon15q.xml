@@ -1,0 +1,249 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="pantheon15q_hand_right">
+  <compiler angle="radian" meshdir="../meshes" autolimits="true"/>
+
+  <option cone="elliptic" impratio="10" noslip_iterations="10"/>
+
+  <default>
+    <joint damping="0" armature="0.0002"/>
+    <geom group="3" friction="0.7" solref="0.02 1.5" solimp="0.9 0.95 0.001" priority="1"/>
+    <default class="visual">
+      <geom contype="0" conaffinity="0" group="1" density="0"/>
+    </default>
+  </default>
+
+  <asset>
+    <mesh name="right_palm" file="right_palm.STL"/>
+    <mesh name="base" file="base.STL"/>
+    <mesh name="proximal" file="proximal.STL"/>
+    <mesh name="proximal_col" file="proximal_col.STL"/>
+    <mesh name="medial" file="medial.STL"/>
+    <mesh name="medial_col" file="medial_col.STL"/>
+    <mesh name="distal" file="distal.STL"/>
+    <mesh name="distal_col" file="distal_col.STL"/>
+  </asset>
+
+  <worldbody>
+    <body name="right_palm_link" pos="0 0 0">
+      <inertial mass="0.156945" pos="0.00168179 0.00052851 0.0456718" quat="0.997238 -0.0730824 -0.0129441 0.00270554"
+        diaginertia="0.000204509 0.000120073 8.81577e-05"/>
+      <geom type="mesh" name="right_palm_link_visual" mesh="right_palm" class="visual"/>
+      <geom name="right_palm_collision" size="0.018 0.016 0.04" pos="0 -0.005 0.05" type="box" contype="1" conaffinity="1"/>
+      <geom size="0.018 0.011 0.0125" pos="0 -0.01 0.08" type="box" contype="1" conaffinity="1"/>
+      <geom size="0.018 0.011 0.015" pos="0 0.012 0.0825" type="box" contype="1" conaffinity="1"/>
+      <geom size="0.018 0.011 0.04" pos="0 -0.032 0.0425" type="box" contype="1" conaffinity="1"/>
+      <geom size="0.018 0.01 0.0125" pos="0 0.033 0.08" type="box" contype="1" conaffinity="1"/>
+      <geom size="0.018 0.03 0.015" pos="0 0.009 0.0175" type="box" contype="1" conaffinity="1"/>
+
+      <!-- Thumb (finger1): 4 joints, joint4 mimic -->
+      <body name="right_finger1_link1" pos="0.019228 0.032058 0.05258" quat="0.996195 0.0871543 0 0">
+        <inertial pos="0.0121374 -5.91622e-05 0.00188355" mass="0.00267489" quat="0.0408533 0.742354 0.0401083 0.667558"
+          diaginertia="1.25058e-07 1.12123e-07 4.86932e-08"/>
+        <joint name="right_finger1_joint1" axis="0 0 1" range="-1.4 1.57"/>
+        <geom type="mesh" name="right_finger1_link1_visual" mesh="base" class="visual"/>
+        <body name="right_finger1_link2" pos="0.0194 0 0" quat="0.707107 0.707107 0 0">
+          <inertial pos="0.0139262 -0.000497453 0.000368198" mass="0.00829037" quat="0.511157 0.516518 0.497831 0.473383"
+            diaginertia="1.19539e-06 9.91735e-07 4.5129e-07"/>
+          <joint name="right_finger1_joint2" axis="0 0 1" range="0.0 1.57"/>
+          <geom type="mesh" name="right_finger1_link2_visual" mesh="proximal" class="visual"/>
+          <geom type="mesh" name="right_finger1_link2_col" mesh="proximal_col" contype="1" conaffinity="1"/>
+          <body name="right_finger1_link3" pos="0.027485 0 0">
+            <inertial pos="0.0163555 -0.00169972 0.000297253" mass="0.00658892" quat="0.477271 0.478568 0.520829 0.521462"
+              diaginertia="6.76668e-07 5.57849e-07 2.48442e-07"/>
+            <joint name="right_finger1_joint3" axis="0 0 1" range="0.0 1.57"/>
+            <geom type="mesh" name="right_finger1_link3_visual" mesh="medial" class="visual"/>
+            <geom type="mesh" name="right_finger1_link3_col" mesh="medial_col" contype="1" conaffinity="1"/>
+            <body name="right_finger1_link4" pos="0.028501 0 0">
+              <inertial pos="0.0153453 6.11091e-05 0.000624657" mass="0.00447816" quat="0.465757 0.467163 0.525279 0.537504"
+                diaginertia="4.32621e-07 3.45146e-07 1.43718e-07"/>
+              <joint name="right_finger1_joint4" axis="0 0 1" range="0.0 1.57"/>
+              <geom type="mesh" name="right_finger1_link4_visual" mesh="distal" class="visual"/>
+              <geom type="mesh" name="right_finger1_link4_col" mesh="distal_col" contype="1" conaffinity="1"/>
+              <site name="right_finger1_tip" pos="0.032 0 0" size="0.004" type="sphere"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <!-- Index (finger2): 4 joints, joint4 mimic -->
+      <body name="right_finger2_link1" pos="0 0.033643 0.0894" quat="-3.27579e-05 -0.707105 3.27581e-05 -0.707108">
+        <inertial pos="0.0121374 -5.91672e-05 0.00188355" mass="0.00267489" quat="0.0408531 0.742353 0.0401102 0.667558"
+          diaginertia="1.25058e-07 1.12123e-07 4.86931e-08"/>
+        <joint name="right_finger2_joint1" axis="0 0 1" range="-0.7 0.1"/>
+        <geom type="mesh" name="right_finger2_link1_visual" mesh="base" class="visual"/>
+        <body name="right_finger2_link2" pos="0.0194 0 0" quat="0.707107 0.707107 0 0">
+          <inertial pos="0.0130022 -0.00159415 0.000451489" mass="0.00671768" quat="0.51185 0.516344 0.498025 0.472619"
+            diaginertia="1.15823e-06 9.72378e-07 4.23088e-07"/>
+          <joint name="right_finger2_joint2" axis="0 0 1" range="0.0 1.57"/>
+          <geom type="mesh" name="right_finger2_link2_visual" mesh="proximal" class="visual"/>
+          <geom type="mesh" name="right_finger2_link2_col" mesh="proximal_col" contype="1" conaffinity="1"/>
+          <body name="right_finger2_link3" pos="0.027485 0 0">
+            <inertial pos="0.0163554 -0.00169969 0.000297259" mass="0.00658906" quat="0.477274 0.478569 0.520824 0.521463"
+              diaginertia="6.76679e-07 5.57861e-07 2.48447e-07"/>
+            <joint name="right_finger2_joint3" axis="0 0 1" range="0.0 1.57"/>
+            <geom type="mesh" name="right_finger2_link3_visual" mesh="medial" class="visual"/>
+            <geom type="mesh" name="right_finger2_link3_col" mesh="medial_col" contype="1" conaffinity="1"/>
+            <body name="right_finger2_link4" pos="0.028501 0 0">
+              <inertial pos="0.0153452 6.11213e-05 0.000624786" mass="0.00447818" quat="0.465756 0.467158 0.525278 0.537511"
+                diaginertia="4.32623e-07 3.45149e-07 1.4372e-07"/>
+              <joint name="right_finger2_joint4" axis="0 0 1" range="0.0 1.57"/>
+              <geom type="mesh" name="right_finger2_link4_visual" mesh="distal" class="visual"/>
+              <geom type="mesh" name="right_finger2_link4_col" mesh="distal_col" contype="1" conaffinity="1"/>
+              <site name="right_finger2_tip" pos="0.019 0 0" size="0.004" type="sphere"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <!-- Middle (finger3): 4 joints, joint4 mimic -->
+      <body name="right_finger3_link1" pos="0 0.010643 0.0944" quat="-3.27579e-05 -0.707105 3.27581e-05 -0.707108">
+        <inertial pos="0.0121374 -5.91672e-05 0.00188355" mass="0.00267489" quat="0.0408531 0.742353 0.0401102 0.667558"
+          diaginertia="1.25058e-07 1.12123e-07 4.86931e-08"/>
+        <joint name="right_finger3_joint1" axis="0 0 1" range="-0.1 0.1"/>
+        <geom type="mesh" name="right_finger3_link1_visual" mesh="base" class="visual"/>
+        <body name="right_finger3_link2" pos="0.0194 0 0" quat="0.707105 0.707108 0 0">
+          <inertial pos="0.013926 -0.000497274 0.000368073" mass="0.00829041" quat="0.511159 0.516521 0.497823 0.473387"
+            diaginertia="1.19541e-06 9.9176e-07 4.51287e-07"/>
+          <joint name="right_finger3_joint2" axis="0 0 1" range="0.0 1.57"/>
+          <geom type="mesh" name="right_finger3_link2_visual" mesh="proximal" class="visual"/>
+          <geom type="mesh" name="right_finger3_link2_col" mesh="proximal_col" contype="1" conaffinity="1"/>
+          <body name="right_finger3_link3" pos="0.027485 0 0">
+            <inertial pos="0.0163554 -0.00169969 0.000297259" mass="0.00658906" quat="0.477274 0.478569 0.520824 0.521463"
+              diaginertia="6.76679e-07 5.57861e-07 2.48447e-07"/>
+            <joint name="right_finger3_joint3" axis="0 0 1" range="0.0 1.57"/>
+            <geom type="mesh" name="right_finger3_link3_visual" mesh="medial" class="visual"/>
+            <geom type="mesh" name="right_finger3_link3_col" mesh="medial_col" contype="1" conaffinity="1"/>
+            <body name="right_finger3_link4" pos="0.028501 0 0">
+              <inertial pos="0.0153452 6.10896e-05 0.000624794" mass="0.00447818" quat="0.465756 0.467158 0.525278 0.537511"
+                diaginertia="4.32622e-07 3.45148e-07 1.4372e-07"/>
+              <joint name="right_finger3_joint4" axis="0 0 1" range="0.0 1.57"/>
+              <geom type="mesh" name="right_finger3_link4_visual" mesh="distal" class="visual"/>
+              <geom type="mesh" name="right_finger3_link4_col" mesh="distal_col" contype="1" conaffinity="1"/>
+              <site name="right_finger3_tip" pos="0.019 0 0" size="0.004" type="sphere"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <!-- Ring (finger4): 4 joints, joint4 mimic -->
+      <body name="right_finger4_link1" pos="0 -0.012357 0.0894" quat="-3.27579e-05 -0.707105 3.27581e-05 -0.707108">
+        <inertial pos="0.0121374 -5.91672e-05 0.00188355" mass="0.00267489" quat="0.0408531 0.742353 0.0401102 0.667558"
+          diaginertia="1.25058e-07 1.12123e-07 4.86931e-08"/>
+        <joint name="right_finger4_joint1" axis="0 0 1" range="-0.1 0.1"/>
+        <geom type="mesh" name="right_finger4_link1_visual" mesh="base" class="visual"/>
+        <body name="right_finger4_link2" pos="0.0194 0 0" quat="0.707107 0.707107 0 0">
+          <inertial pos="0.013926 -0.000497274 0.000368073" mass="0.00829041" quat="0.511159 0.516521 0.497823 0.473387"
+            diaginertia="1.19541e-06 9.9176e-07 4.51287e-07"/>
+          <joint name="right_finger4_joint2" axis="0 0 1" range="0.0 1.57"/>
+          <geom type="mesh" name="right_finger4_link2_visual" mesh="proximal" class="visual"/>
+          <geom type="mesh" name="right_finger4_link2_col" mesh="proximal_col" contype="1" conaffinity="1"/>
+          <body name="right_finger4_link3" pos="0.027485 0 0">
+            <inertial pos="0.0163554 -0.00169969 0.000297259" mass="0.00658906" quat="0.477274 0.478569 0.520824 0.521463"
+              diaginertia="6.76679e-07 5.57861e-07 2.48447e-07"/>
+            <joint name="right_finger4_joint3" axis="0 0 1" range="0.0 1.57"/>
+            <geom type="mesh" name="right_finger4_link3_visual" mesh="medial" class="visual"/>
+            <geom type="mesh" name="right_finger4_link3_col" mesh="medial_col" contype="1" conaffinity="1"/>
+            <body name="right_finger4_link4" pos="0.028501 0 0">
+              <inertial pos="0.0153452 6.10947e-05 0.000624787" mass="0.00447819" quat="0.465756 0.467158 0.525278 0.537511"
+                diaginertia="4.32623e-07 3.45149e-07 1.4372e-07"/>
+              <joint name="right_finger4_joint4" axis="0 0 1" range="0.0 1.57"/>
+              <geom type="mesh" name="right_finger4_link4_visual" mesh="distal" class="visual"/>
+              <geom type="mesh" name="right_finger4_link4_col" mesh="distal_col" contype="1" conaffinity="1"/>
+              <site name="right_finger4_tip" pos="0.019 0 0" size="0.004" type="sphere"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <!-- Little (finger5): 4 joints, joint4 mimic -->
+      <body name="right_finger5_link1" pos="0 -0.035357 0.0799" quat="-3.27579e-05 -0.707105 3.27581e-05 -0.707108">
+        <inertial pos="0.0121374 -5.91672e-05 0.00188355" mass="0.00267489" quat="0.0408531 0.742353 0.0401102 0.667558"
+          diaginertia="1.25058e-07 1.12123e-07 4.86931e-08"/>
+        <joint name="right_finger5_joint1" axis="0 0 1" range="-0.1 0.7"/>
+        <geom type="mesh" name="right_finger5_link1_visual" mesh="base" class="visual"/>
+        <body name="right_finger5_link2" pos="0.0194 0 0" quat="0.707107 0.707107 0 0">
+          <inertial pos="0.013926 -0.000497274 0.000368073" mass="0.00829041" quat="0.511159 0.516521 0.497823 0.473387"
+            diaginertia="1.19541e-06 9.9176e-07 4.51287e-07"/>
+          <joint name="right_finger5_joint2" axis="0 0 1" range="0.0 1.57"/>
+          <geom type="mesh" name="right_finger5_link2_visual" mesh="proximal" class="visual"/>
+          <geom type="mesh" name="right_finger5_link2_col" mesh="proximal_col" contype="1" conaffinity="1"/>
+          <body name="right_finger5_link3" pos="0.027485 0 0">
+            <inertial pos="0.0163554 -0.00169969 0.000297259" mass="0.00658906" quat="0.477274 0.478569 0.520824 0.521463"
+              diaginertia="6.76679e-07 5.57861e-07 2.48447e-07"/>
+            <joint name="right_finger5_joint3" axis="0 0 1" range="0.0 1.57"/>
+            <geom type="mesh" name="right_finger5_link3_visual" mesh="medial" class="visual"/>
+            <geom type="mesh" name="right_finger5_link3_col" mesh="medial_col" contype="1" conaffinity="1"/>
+            <body name="right_finger5_link4" pos="0.028501 0 0">
+              <inertial pos="0.0153452 6.11072e-05 0.000624789" mass="0.00447818" quat="0.465756 0.467158 0.525278 0.537511"
+                diaginertia="4.32622e-07 3.45148e-07 1.4372e-07"/>
+              <joint name="right_finger5_joint4" axis="0 0 1" range="0.0 1.57"/>
+              <geom type="mesh" name="right_finger5_link4_visual" mesh="distal" class="visual"/>
+              <geom type="mesh" name="right_finger5_link4_col" mesh="distal_col" contype="1" conaffinity="1"/>
+              <site name="right_finger5_tip" pos="0.019 0 0" size="0.004" type="sphere"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- joint4 = 0.98 * joint3 for all fingers -->
+    <joint joint1="right_finger1_joint4" joint2="right_finger1_joint3" polycoef="0 0.98 0 0 0"/>
+    <joint joint1="right_finger2_joint4" joint2="right_finger2_joint3" polycoef="0 0.98 0 0 0"/>
+    <joint joint1="right_finger3_joint4" joint2="right_finger3_joint3" polycoef="0 0.98 0 0 0"/>
+    <joint joint1="right_finger4_joint4" joint2="right_finger4_joint3" polycoef="0 0.98 0 0 0"/>
+    <joint joint1="right_finger5_joint4" joint2="right_finger5_joint3" polycoef="0 0.98 0 0 0"/>
+  </equality>
+
+  <actuator>
+    <!-- Thumb (finger1): Gaia20 per-joint dynamics, 3 actuated -->
+    <position name="right_finger1_joint1_actuator" joint="right_finger1_joint1" ctrlrange="-1.4 1.57"
+      kp="0.40844710645048043" kv="0.020882010257063675" forcerange="-0.4452 0.4452"/>
+    <position name="right_finger1_joint2_actuator" joint="right_finger1_joint2" ctrlrange="0.0 1.57"
+      kp="0.6858601063643346" kv="0.030610939996373314" forcerange="-0.4259 0.4259"/>
+    <position name="right_finger1_joint3_actuator" joint="right_finger1_joint3" ctrlrange="0.0 1.57"
+      kp="0.2391112196099482" kv="0.010181475050560962" forcerange="-0.1888 0.1888"/>
+    <!-- Index (finger2): Gaia20 per-joint dynamics, 3 actuated -->
+    <position name="right_finger2_joint1_actuator" joint="right_finger2_joint1" ctrlrange="-0.7 0.1"
+      kp="0.37352218155860073" kv="0.01882274330029718" forcerange="-0.6188 0.6188"/>
+    <position name="right_finger2_joint2_actuator" joint="right_finger2_joint2" ctrlrange="0.0 1.57"
+      kp="0.45592448909027794" kv="0.019798167597016643" forcerange="-0.1822 0.1822"/>
+    <position name="right_finger2_joint3_actuator" joint="right_finger2_joint3" ctrlrange="0.0 1.57"
+      kp="0.24368366649522863" kv="0.010477031953162727" forcerange="-0.2251 0.2251"/>
+    <!-- Middle (finger3): Gaia20 per-joint dynamics, 3 actuated -->
+    <position name="right_finger3_joint1_actuator" joint="right_finger3_joint1" ctrlrange="-0.1 0.1"
+      kp="0.3687093483646485" kv="0.01848622487024593" forcerange="-0.6494 0.6494"/>
+    <position name="right_finger3_joint2_actuator" joint="right_finger3_joint2" ctrlrange="0.0 1.57"
+      kp="0.4164253443634641" kv="0.018032947229953678" forcerange="-0.1827 0.1827"/>
+    <position name="right_finger3_joint3_actuator" joint="right_finger3_joint3" ctrlrange="0.0 1.57"
+      kp="0.22218607502059182" kv="0.009592200014076666" forcerange="-0.2078 0.2078"/>
+    <!-- Ring (finger4): Gaia20 per-joint dynamics, 3 actuated -->
+    <position name="right_finger4_joint1_actuator" joint="right_finger4_joint1" ctrlrange="-0.1 0.1"
+      kp="0.35718151495111794" kv="0.018376606800780005" forcerange="-0.6389 0.6389"/>
+    <position name="right_finger4_joint2_actuator" joint="right_finger4_joint2" ctrlrange="0.0 1.57"
+      kp="0.42977315313086895" kv="0.01867700966212433" forcerange="-0.1832 0.1832"/>
+    <position name="right_finger4_joint3_actuator" joint="right_finger4_joint3" ctrlrange="0.0 1.57"
+      kp="0.24930151196247122" kv="0.01059512121009555" forcerange="-0.2249 0.2249"/>
+    <!-- Little (finger5): Gaia20 per-joint dynamics, 3 actuated -->
+    <position name="right_finger5_joint1_actuator" joint="right_finger5_joint1" ctrlrange="-0.1 0.7"
+      kp="0.3655325975433942" kv="0.018616960278988272" forcerange="-0.6441 0.6441"/>
+    <position name="right_finger5_joint2_actuator" joint="right_finger5_joint2" ctrlrange="0.0 1.57"
+      kp="0.41393113081120425" kv="0.018732177029667153" forcerange="-0.1798 0.1798"/>
+    <position name="right_finger5_joint3_actuator" joint="right_finger5_joint3" ctrlrange="0.0 1.57"
+      kp="0.22729367621965954" kv="0.00951005441616486" forcerange="-0.2384 0.2384"/>
+  </actuator>
+
+  <contact>
+    <exclude body1="right_palm_link" body2="right_finger1_link1"/>
+    <exclude body1="right_palm_link" body2="right_finger1_link2"/>
+    <exclude body1="right_palm_link" body2="right_finger2_link1"/>
+    <exclude body1="right_palm_link" body2="right_finger2_link2"/>
+    <exclude body1="right_palm_link" body2="right_finger3_link1"/>
+    <exclude body1="right_palm_link" body2="right_finger3_link2"/>
+    <exclude body1="right_palm_link" body2="right_finger4_link1"/>
+    <exclude body1="right_palm_link" body2="right_finger4_link2"/>
+    <exclude body1="right_palm_link" body2="right_finger5_link1"/>
+    <exclude body1="right_palm_link" body2="right_finger5_link2"/>
+  </contact>
+</mujoco>

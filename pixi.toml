@@ -1,0 +1,74 @@
+[workspace]
+name = "stella-reorientation"
+version = "0.1.0"
+description = "Reorientation training, evaluation, and sim-to-real deployment for Stellarobot dexterous hands."
+license = "Apache-2.0"
+channels = ["https://prefix.dev/conda-forge", "nvidia"]
+platforms = [{ platform = "linux-64", glibc = "2.35" }]
+
+[dependencies]
+python = "3.11.*"
+pytest = ">=9.0"
+ruff = ">=0.6,<1"
+pre-commit = ">=3.6"
+libstdcxx-ng = ">=15.2.0,<16"
+
+[pypi-options]
+index-strategy = "unsafe-best-match"
+# PyTorch official CUDA 12.8 wheels (supports Blackwell sm_120 / RTX 50 series).
+# CPU-only users / non-NVIDIA users can remove this line and pip will fall
+# back to the platform-default torch wheel from pypi.org.
+extra-index-urls = ["https://download.pytorch.org/whl/cu128"]
+
+[pypi-options.dependency-overrides]
+rsl-rl-lib = { path = "src/rl_libs/rsl_rl", editable = true }
+
+[pypi-dependencies]
+stella-reorientation = { path = ".", editable = true }
+mjlab = { version = "==1.3.0", extras = ["cu128"] }
+rsl-rl-lib = { path = "src/rl_libs/rsl_rl", editable = true }
+gym = "==0.26.2"
+omegaconf = ">=2.3.0"
+tensorboardX = ">=2.6.2"
+onnxruntime = ">=1.24.4, <2"
+torch = ">=2.7.0,<2.8"
+warp-lang = ">=1.12,<1.13"
+scipy = ">=1.15,<2"
+gitpython = ">=3.1"
+# pin <2: trimesh mesh.show() incompatible with pyglet 2.x (as of trimesh 4.12)
+pyglet = ">=1.5,<2"
+fast-simplification = ">=0.1.9"
+
+[tasks]
+train = { cmd = "python scripts/train/train_rsl_rl.py", description = "Train a task with rsl_rl (append --task and overrides)" }
+play = { cmd = "python scripts/play/play_rsl_rl.py", description = "Play/infer from rsl_rl checkpoint" }
+list-envs = { cmd = "python scripts/list_envs.py", description = "List registered tasks" }
+simplify = { cmd = "python scripts/tools/simplify_mesh.py", description = "Decimate a mesh to a target face count (append INPUT and flags, e.g. --target-faces 2000 --show)" }
+view-object = { cmd = "python scripts/tools/view_hand_object.py", description = "Visualize an STL object next to the Gaia20 hand in MuJoCo (append STL and flags, e.g. --target-size 0.06)" }
+calibrate-grasp = { cmd = "python scripts/tools/calibrate_grasp.py", description = "Search a stable link_4 nailong grasp for the Gaia20 hand (headless; --view to watch)" }
+pose-editor = { cmd = "python scripts/tools/pose_editor.py", description = "Interactively shape a Gaia20 grasp of the nailong and print the joint pose (needs a display)" }
+
+# ─────────────────────── Deploy / Real-hand ───────────────────────
+
+[environments]
+default = { solve-group = "default" }
+deploy  = { features = ["deploy"], solve-group = "default" }
+
+[feature.deploy.pypi-dependencies]
+pyrealsense2 = ">=2.55"
+opencv-contrib-python = ">=4.13,<5"
+pupil-apriltags = ">=1.0"
+pyzmq = ">=27.0"
+glfw = ">=2.10"
+pyyaml = ">=6.0"
+pyserial = "==3.5"
+python-can = ">=4.6,<5"
+handsdk = ">=1.0"
+
+[feature.deploy.tasks]
+vision = { cmd = "python deploy/reorient/scripts/cube_world_observer.py --preview --camera-backend realsense --camera-width 640 --camera-height 480 --camera-fps 60 --cube deploy/reorient/config/cube_tags_face_ids.json --cube-pose-method calibrated-24 --cube-calibration deploy/cube_detect/apriltag_cube_24.yaml --cube-min-tag-side 10 --cube-min-decision-margin 20 --cube-min-color-score 0.05 --cube-color-weight-floor 0.2 --cube-filter-alpha 0.25 --cube-max-reprojection-error 2 --world-tag-family tag16h5 --world-tag-id 1 --world-tag-size 0.096 --debug-image-pub 5557 --debug-face-colors --auto-fast-roi --fast-roi-padding 100", description = "Launch the native AprilTag3 calibrated 24-tag D435 observer with startup ROI and pose diagnostics (ZMQ pose:5555, debug image:5557)" }
+vision-4-same-id = { cmd = "python deploy/reorient/scripts/cube_world_observer.py --preview --camera-backend realsense --camera-width 640 --camera-height 480 --camera-fps 60 --cube deploy/reorient/config/cube_tags_face_ids.json --world-tag-family tag16h5 --world-tag-id 1 --world-tag-size 0.096", description = "Launch the legacy D435 repeated-face-ID board-PnP observer (publishes cube pose on ZMQ:5555)" }
+vision-mvs = { cmd = "python deploy/reorient/scripts/cube_world_observer.py --preview", description = "Launch legacy Hikvision MVS cube observer with preview window" }
+play-real = { cmd = "python deploy/reorient/scripts/play_real.py", description = "Run sim2real control with MuJoCo mirror viewer (pass --ckpt PATH for a non-default policy)" }
+play-hil  = { cmd = "python deploy/reorient/scripts/play_hil.py", description = "Mirror one Gaia20 simulation environment to the physical hand for joint tracking diagnostics" }
+home      = { cmd = "python deploy/reorient/scripts/hand_utils.py home", description = "Move Gaia20 to the configured home pose" }

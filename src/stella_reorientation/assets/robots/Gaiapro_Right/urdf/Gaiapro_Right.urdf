@@ -1,0 +1,1265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="Gaiapro_Right">
+  <link
+    name="right_base_link">
+    <inertial>
+      <origin
+        xyz="0.003729 -0.0014538 0.018995"
+        rpy="0 0 0" />
+      <mass
+        value="0.09603" />
+      <inertia
+        ixx="9.0036E-05"
+        ixy="2.3035E-07"
+        ixz="7.3082E-06"
+        iyy="6.1137E-05"
+        iyz="-4.3101E-06"
+        izz="4.3252E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="right_thumb_link_1">
+    <inertial>
+      <origin
+        xyz="0.00038766 0.0050526 0.0014729"
+        rpy="0 0 0" />
+      <mass
+        value="0.0043197" />
+      <inertia
+        ixx="2.0587E-07"
+        ixy="-5.6868E-09"
+        ixz="-2.0201E-08"
+        iyy="2.5581E-07"
+        iyz="4.2278E-09"
+        izz="2.8602E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_thumb_joint_1"
+    type="revolute">
+    <origin
+      xyz="0.015457 0.017267 0.057047"
+      rpy="-1.5708 0 0" />
+    <parent
+      link="right_base_link" />
+    <child
+      link="right_thumb_link_1" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_thumb_link_2">
+    <inertial>
+      <origin
+        xyz="-0.000397527702560567 -0.000149162733922015 0.00361330391147322"
+        rpy="0 0 0" />
+      <mass
+        value="0.00269101627903093" />
+      <inertia
+        ixx="1.54861397985777E-07"
+        ixy="9.85740412028036E-10"
+        ixz="2.85936021757554E-09"
+        iyy="1.79018681725239E-07"
+        iyz="-2.23927353806395E-08"
+        izz="9.11192305691281E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_thumb_joint_2"
+    type="revolute">
+    <origin
+      xyz="-0.0046467 0 0.019"
+      rpy="0 0 0" />
+    <parent
+      link="right_thumb_link_1" />
+    <child
+      link="right_thumb_link_2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.5708"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_thumb_link_3">
+    <inertial>
+      <origin
+        xyz="-0.00267362065326101 6.11337898146283E-05 0.017276795742246"
+        rpy="0 0 0" />
+      <mass
+        value="0.00404291004257429" />
+      <inertia
+        ixx="7.11920901306339E-07"
+        ixy="-4.4311562354298E-10"
+        ixz="1.57197803670323E-08"
+        iyy="7.01339328590244E-07"
+        iyz="1.70905081450959E-11"
+        izz="1.66610724324113E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_thumb_joint_3"
+    type="revolute">
+    <origin
+      xyz="0 0 0.0136"
+      rpy="0 0 0" />
+    <parent
+      link="right_thumb_link_2" />
+    <child
+      link="right_thumb_link_3" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_thumb_link_4">
+    <inertial>
+      <origin
+        xyz="-0.00367647425524499 7.59937850127734E-05 0.0145955507655612"
+        rpy="0 0 0" />
+      <mass
+        value="0.00298880425748577" />
+      <inertia
+        ixx="2.42074988224524E-07"
+        ixy="-5.31213775995892E-10"
+        ixz="4.63979994383461E-08"
+        iyy="3.26440694131803E-07"
+        iyz="-1.28146230446928E-10"
+        izz="1.31513623193439E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_thumb_joint_4"
+    type="revolute">
+    <origin
+      xyz="0 0 0.039501"
+      rpy="0 0 0" />
+    <parent
+      link="right_thumb_link_3" />
+    <child
+      link="right_thumb_link_4" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_thumb_link_5">
+    <inertial>
+      <origin
+        xyz="-0.00240970649545177 7.87777387325703E-05 0.0127209512626879"
+        rpy="0 0 0" />
+      <mass
+        value="0.00183966681703096" />
+      <inertia
+        ixx="1.97488115597137E-07"
+        ixy="2.08155062238331E-10"
+        ixz="2.81215719364611E-08"
+        iyy="2.33965545440113E-07"
+        iyz="-7.01024183904326E-10"
+        izz="6.65704113410736E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_thumb_link_5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_thumb_joint_5"
+    type="revolute">
+    <origin
+      xyz="0 0 0.032007"
+      rpy="0 0 0" />
+    <parent
+      link="right_thumb_link_4" />
+    <child
+      link="right_thumb_link_5" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_index_link_1">
+    <inertial>
+      <origin
+        xyz="-0.00724927660642604 -6.45369098819029E-06 -0.000388316413467329"
+        rpy="0 0 0" />
+      <mass
+        value="0.0015465934544713" />
+      <inertia
+        ixx="6.12271550911163E-08"
+        ixy="8.40502850207079E-11"
+        ixz="4.62748112299941E-09"
+        iyy="6.70507847091593E-08"
+        iyz="5.43440119395131E-10"
+        izz="5.32501342880744E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_index_joint_1"
+    type="revolute">
+    <origin
+      xyz="0.0077332 0.032271 0.10157"
+      rpy="0 0 0" />
+    <parent
+      link="right_base_link" />
+    <child
+      link="right_index_link_1" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-0.7854"
+      upper="0.7854"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_index_link_2">
+    <inertial>
+      <origin
+        xyz="-0.00487343726955408 -8.24772923406492E-06 0.024426162498322"
+        rpy="0 0 0" />
+      <mass
+        value="0.00498747922875216" />
+      <inertia
+        ixx="4.97751240957883E-07"
+        ixy="2.58420160836538E-09"
+        ixz="-1.33305706678606E-08"
+        iyy="3.99913101103494E-07"
+        iyz="-1.83141527024737E-09"
+        izz="1.97549441719062E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_index_joint_2"
+    type="revolute">
+    <origin
+      xyz="0 0.00015041 0.0046467"
+      rpy="0 0 0" />
+    <parent
+      link="right_index_link_1" />
+    <child
+      link="right_index_link_2" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_index_link_3">
+    <inertial>
+      <origin
+        xyz="-0.00338482959593513 -5.7653874680038E-05 0.012805520289916"
+        rpy="0 0 0" />
+      <mass
+        value="0.00315662257215762" />
+      <inertia
+        ixx="1.86789793674212E-07"
+        ixy="-9.59921787275934E-10"
+        ixz="2.6895472074613E-08"
+        iyy="2.52368492742952E-07"
+        iyz="-5.16513295948731E-10"
+        izz="1.06163012800395E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_index_joint_3"
+    type="revolute">
+    <origin
+      xyz="-5E-05 0 0.0442"
+      rpy="0 0 0" />
+    <parent
+      link="right_index_link_2" />
+    <child
+      link="right_index_link_3" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_index_link_4">
+    <inertial>
+      <origin
+        xyz="-0.00261169855329065 -8.63933605293327E-06 0.012968609555405"
+        rpy="0 0 0" />
+      <mass
+        value="0.00417127355516541" />
+      <inertia
+        ixx="2.91743784868922E-07"
+        ixy="2.9015035191063E-10"
+        ixz="4.50089789320956E-08"
+        iyy="3.74407934552954E-07"
+        iyz="-7.45989762248761E-10"
+        izz="1.42213031155597E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_index_link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_index_joint_4"
+    type="revolute">
+    <origin
+      xyz="-2.7968E-05 0 0.029961"
+      rpy="0 0 0" />
+    <parent
+      link="right_index_link_3" />
+    <child
+      link="right_index_link_4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_middle_link_1">
+    <inertial>
+      <origin
+        xyz="-0.00724813521459931 -0.00241588498286462 -0.00161106081506988"
+        rpy="0 0 0" />
+      <mass
+        value="0.0015465934544713" />
+      <inertia
+        ixx="6.12271550911165E-08"
+        ixy="8.40502850206459E-11"
+        ixz="4.62748112299949E-09"
+        iyy="6.70507847091592E-08"
+        iyz="5.43440119395159E-10"
+        izz="5.32501342880742E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_middle_joint_1"
+    type="revolute">
+    <origin
+      xyz="0.007732 0.01248 0.11255"
+      rpy="0 0 0" />
+    <parent
+      link="right_base_link" />
+    <child
+      link="right_middle_link_1" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-0.7854"
+      upper="0.7854"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_middle_link_2">
+    <inertial>
+      <origin
+        xyz="-0.0049430651874973 0.000118988986719228 0.0244010783486401"
+        rpy="0 0 0" />
+      <mass
+        value="0.0047754421018512" />
+      <inertia
+        ixx="4.94695354978274E-07"
+        ixy="2.58416485219631E-09"
+        ixz="-1.33305701603494E-08"
+        iyy="3.96532606170421E-07"
+        iyz="-1.83140743392018E-09"
+        izz="1.94457891300851E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_middle_joint_2"
+    type="revolute">
+    <origin
+      xyz="0 -0.002259 0.0034239"
+      rpy="0 0 0" />
+    <parent
+      link="right_middle_link_1" />
+    <child
+      link="right_middle_link_2" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_middle_link_3">
+    <inertial>
+      <origin
+        xyz="-0.00329898966996314 0.000250582064931046 0.0145150050535999"
+        rpy="0 0 0" />
+      <mass
+        value="0.00277598424728199" />
+      <inertia
+        ixx="1.77112242358654E-07"
+        ixy="-4.1972856663059E-10"
+        ixz="2.72232382831446E-08"
+        iyy="2.36722136783677E-07"
+        iyz="-4.20430980404277E-10"
+        izz="9.45149308635774E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_middle_joint_3"
+    type="revolute">
+    <origin
+      xyz="-5E-05 0 0.0442"
+      rpy="0 0 0" />
+    <parent
+      link="right_middle_link_2" />
+    <child
+      link="right_middle_link_3" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_middle_link_4">
+    <inertial>
+      <origin
+        xyz="-0.00261169853045935 -8.63544631776042E-06 0.0129686094941125"
+        rpy="0 0 0" />
+      <mass
+        value="0.00417127350156156" />
+      <inertia
+        ixx="2.91743784780384E-07"
+        ixy="2.90150361112328E-10"
+        ixz="4.50089791486407E-08"
+        iyy="3.74407934638425E-07"
+        iyz="-7.45989763796349E-10"
+        izz="1.42213031283493E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_middle_link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_middle_joint_4"
+    type="revolute">
+    <origin
+      xyz="-2.7968E-05 0 0.029961"
+      rpy="0 0 0" />
+    <parent
+      link="right_middle_link_3" />
+    <child
+      link="right_middle_link_4" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_ring_link_1">
+    <inertial>
+      <origin
+        xyz="-0.00724927660642613 -6.45369098817294E-06 -0.000388316413467329"
+        rpy="0 0 0" />
+      <mass
+        value="0.0015465934544713" />
+      <inertia
+        ixx="6.12271550911166E-08"
+        ixy="8.40502850205905E-11"
+        ixz="4.62748112299943E-09"
+        iyy="6.70507847091593E-08"
+        iyz="5.43440119395233E-10"
+        izz="5.32501342880741E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_ring_joint_1"
+    type="revolute">
+    <origin
+      xyz="0.0077332 -0.012129 0.10432"
+      rpy="0 0 0" />
+    <parent
+      link="right_base_link" />
+    <child
+      link="right_ring_link_1" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-0.7854"
+      upper="0.7854"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_ring_link_2">
+    <inertial>
+      <origin
+        xyz="-0.00493559990214665 0.000115380137541629 0.024737728619891"
+        rpy="0 0 0" />
+      <mass
+        value="0.00492466336918055" />
+      <inertia
+        ixx="4.97384785129572E-07"
+        ixy="2.58416493011128E-09"
+        ixz="-1.33305701752861E-08"
+        iyy="3.9922203174959E-07"
+        iyz="-1.83141031841872E-09"
+        izz="1.97182976626916E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_ring_joint_2"
+    type="revolute">
+    <origin
+      xyz="0 0.00015041 0.0046467"
+      rpy="0 0 0" />
+    <parent
+      link="right_ring_link_1" />
+    <child
+      link="right_ring_link_2" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_ring_link_3">
+    <inertial>
+      <origin
+        xyz="-0.00329898972311963 0.000250578744002 0.0145150051216302"
+        rpy="0 0 0" />
+      <mass
+        value="0.00277598427995554" />
+      <inertia
+        ixx="1.77112248526715E-07"
+        ixy="-4.19735450627485E-10"
+        ixz="2.72232399510667E-08"
+        iyy="2.3672214724051E-07"
+        iyz="-4.20441416953173E-10"
+        izz="9.45149403887547E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_ring_joint_3"
+    type="revolute">
+    <origin
+      xyz="-5E-05 0 0.0442"
+      rpy="0 0 0" />
+    <parent
+      link="right_ring_link_2" />
+    <child
+      link="right_ring_link_3" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_ring_link_4">
+    <inertial>
+      <origin
+        xyz="-0.00261169371251342 -8.6465187980056E-06 0.0129686064551587"
+        rpy="0 0 0" />
+      <mass
+        value="0.00417128001108153" />
+      <inertia
+        ixx="2.91744198322533E-07"
+        ixy="2.90161553185824E-10"
+        ixz="4.50092261366291E-08"
+        iyy="3.74408437140663E-07"
+        iyz="-7.46015944479072E-10"
+        izz="1.42213135467736E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_ring_link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_ring_joint_4"
+    type="revolute">
+    <origin
+      xyz="-2.7968E-05 0 0.029961"
+      rpy="0 0 0" />
+    <parent
+      link="right_ring_link_3" />
+    <child
+      link="right_ring_link_4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_little_link_1">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0" />
+      <inertia
+        ixx="0"
+        ixy="0"
+        ixz="0"
+        iyy="0"
+        iyz="0"
+        izz="0" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_little_joint_1"
+    type="revolute">
+    <origin
+      xyz="0.0077332 -0.034329 0.091823"
+      rpy="0 0 0" />
+    <parent
+      link="right_base_link" />
+    <child
+      link="right_little_link_1" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-0.7854"
+      upper="0.7854"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_little_link_2">
+    <inertial>
+      <origin
+        xyz="-0.00349631598019241 0.00016688872248645 0.0241076236182046"
+        rpy="0 0 0" />
+      <mass
+        value="0.00375077580491987" />
+      <inertia
+        ixx="3.56190198573585E-07"
+        ixy="2.54521925649028E-09"
+        ixz="-1.30850482784747E-08"
+        iyy="2.96004328489527E-07"
+        iyz="-1.84141178499585E-09"
+        izz="1.43790899048297E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_little_joint_2"
+    type="revolute">
+    <origin
+      xyz="0 0.00015041 0.0046467"
+      rpy="0 0 0" />
+    <parent
+      link="right_little_link_1" />
+    <child
+      link="right_little_link_2" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="1.5708"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_little_link_3">
+    <inertial>
+      <origin
+        xyz="-0.00333442073244059 0.000190444381448551 0.0146708958269491"
+        rpy="0 0 0" />
+      <mass
+        value="0.00274648704845928" />
+      <inertia
+        ixx="1.76995832892549E-07"
+        ixy="-4.19728566630685E-10"
+        ixz="2.72232382831442E-08"
+        iyy="2.36497626229137E-07"
+        iyz="-4.20430980403563E-10"
+        izz="9.43985213974734E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_little_joint_3"
+    type="revolute">
+    <origin
+      xyz="-5E-05 0 0.0442"
+      rpy="0 0 0" />
+    <parent
+      link="right_little_link_2" />
+    <child
+      link="right_little_link_3" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="right_little_link_4">
+    <inertial>
+      <origin
+        xyz="-0.00256488988795148 0.00130614258090819 0.0126588576287706"
+        rpy="0 0 0" />
+      <mass
+        value="0.00333208207411852" />
+      <inertia
+        ixx="1.9312954551766E-07"
+        ixy="-1.27654049040559E-09"
+        ixz="3.00489843499078E-08"
+        iyy="2.55989608350661E-07"
+        iyz="1.34114188559098E-08"
+        izz="1.10138983704831E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Gaiapro_Right/meshes/right_little_link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_little_joint_4"
+    type="revolute">
+    <origin
+      xyz="-2.7968E-05 0 0.029961"
+      rpy="0 0 0" />
+    <parent
+      link="right_little_link_3" />
+    <child
+      link="right_little_link_4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.5708"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+</robot>

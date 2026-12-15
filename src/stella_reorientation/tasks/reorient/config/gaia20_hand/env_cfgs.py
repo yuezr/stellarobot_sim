@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Stellarobot
+"""Gaia20 Hand reorientation environment configuration."""
+
+from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.scene_entity_config import SceneEntityCfg
+
+from stella_reorientation.assets.objects.inhand_object.object_cfg import (
+  get_inhand_object_cfg,
+)
+from stella_reorientation.assets.robots.gaiahand20_right import (
+  get_gaia20_hand_cfg,
+)
+from stella_reorientation.tasks.reorient import mdp
+from stella_reorientation.tasks.reorient.config.gaia20_hand.gaia20_constants import (
+  GAIA20_REORIENT_CUBE_INIT_STATE,
+  GAIA20_REORIENT_ROBOT_INIT_STATE,
+)
+from stella_reorientation.tasks.reorient.reorient_env_cfg import make_reorient_env_cfg
+
+_GAIA20_FINGERS = r"(thumb|index|middle|ring|little)"
+_GAIA20_NON_THUMB_FINGERS = r"(index|middle|ring|little)"
+_GAIA20_TIP_SITE_NAMES = (rf".*_{_GAIA20_FINGERS}_tip",)
+_GAIA20_TIP_BODY_NAMES = (rf".*_{_GAIA20_FINGERS}_link_4",)
+_GAIA20_TIP_COLLISION_GEOMS = (rf".*_{_GAIA20_FINGERS}_link_4_col",)
+_GAIA20_PROXIMAL_OBJECT_CONTACT_BODIES = (
+  ".*_palm_link",
+  rf".*_{_GAIA20_FINGERS}_link_[12]",
+)
+_GAIA20_DISTAL_OBJECT_CONTACT_BODIES = (rf".*_{_GAIA20_FINGERS}_link_[34]",)
+_GAIA20_FINGER_COLLISION_GEOMS = (rf".*_{_GAIA20_FINGERS}_link_[1-4]_col",)
+_GAIA20_ROBOT_CONTACT_GEOMS = (
+  "right_base_link_col",
+  rf".*_{_GAIA20_FINGERS}_link_[1-4]_col",
+)
+_GAIA20_CONTACT_PARAMS_PALM_THUMB_GEOMS = (
+  "right_base_link_col",
+  "right_thumb_link_1_col",
+  "right_thumb_link_3_col",
+  "right_thumb_link_4_col",
+)
+_GAIA20_CONTACT_PARAMS_FINGER_GEOMS = (
+  rf".*_{_GAIA20_NON_THUMB_FINGERS}_link_[2-4]_col",
+)
+_GAIA20_UNDESIRED_OBJECT_CONTACT_BODIES = (
+  ".*_palm_link",
+  ".*_thumb_link_1",
+  ".*_index_link_1",
+  ".*_index_link_2",
+  ".*_index_link_3",
+  ".*_middle_link_1",
+  ".*_middle_link_2",
+  ".*_middle_link_3",
+  ".*_ring_link_1",
+  ".*_ring_link_2",
+  ".*_ring_link_3",
+  ".*_little_link_1",
+  ".*_little_link_2",
+)
+_GAIA20_CAGE_ESCAPE_BODIES = (
+  ".*_palm_link",
+  rf".*_{_GAIA20_FINGERS}_link_[1-4]",
+)
+_GAIA20_RESET_JOINT_POSITION_RANGE = {
+  ".*_joint_1": (-0.3, -0.1),
+  ".*_joint_2": (0.0, 0.0),
+  ".*_joint_3": (-0.3, -0.1),
+  ".*_joint_4": (-0.3, -0.1),
+}
+
+
+def gaia20_hand_reorient_env_cfg(
+  play: bool = False, num_envs: int = 8192
+) -> ManagerBasedRlEnvCfg:
+  """Create the Gaia20 Hand reorientation task configuration."""
+  cfg = make_reorient_env_cfg(
+    play=play,
+    num_envs=num_envs,
+    tip_site_names=_GAIA20_TIP_SITE_NAMES,
+    tip_body_names=_GAIA20_TIP_BODY_NAMES,
+    tip_collision_geoms=_GAIA20_TIP_COLLISION_GEOMS,
+    undesired_object_contact_bodies=_GAIA20_UNDESIRED_OBJECT_CONTACT_BODIES,
+    proximal_object_contact_bodies=_GAIA20_PROXIMAL_OBJECT_CONTACT_BODIES,
+    distal_object_contact_bodies=_GAIA20_DISTAL_OBJECT_CONTACT_BODIES,
+    finger_collision_geoms=_GAIA20_FINGER_COLLISION_GEOMS,
+    robot_friction_geoms=_GAIA20_ROBOT_CONTACT_GEOMS,
+    contact_params_palm_thumb_geoms=_GAIA20_CONTACT_PARAMS_PALM_THUMB_GEOMS,
+    contact_params_finger_geoms=_GAIA20_CONTACT_PARAMS_FINGER_GEOMS,
+    dr_param_geoms=_GAIA20_ROBOT_CONTACT_GEOMS,
+    cage_escape_bodies=_GAIA20_CAGE_ESCAPE_BODIES,
+    reset_joint_position_range=_GAIA20_RESET_JOINT_POSITION_RANGE,
+  )
+  cfg.scene.entities = {
+    "robot": get_gaia20_hand_cfg(),
+    "object": get_inhand_object_cfg(edge_m=0.050, mass_kg=0.100),
+  }
+  cfg.scene.entities["robot"].init_state = GAIA20_REORIENT_ROBOT_INIT_STATE
+  cfg.scene.entities["object"].init_state = GAIA20_REORIENT_CUBE_INIT_STATE
+  cfg.viewer.body_name = "right_palm_link"
+
+  cfg.events["contact_params_palm_thumb"] = EventTermCfg(
+    mode="startup",
+    func=mdp.randomize_contact_params,
+    params={
+      "robot_cfg": SceneEntityCfg(
+        "robot",
+        geom_names=_GAIA20_CONTACT_PARAMS_PALM_THUMB_GEOMS,
+      ),
+      "solref_timeconst_range": (1.0, 2.0),
+      "solref_dampratio_range": (0.8, 1.2),
+      "solimp_width_range": (2.0, 5.0),
+      "solimp_dmin_range": (0.5, 1.0),
+    },
+  )
+
+  cfg.events.pop("robot_geom_size", None)
+  if not play:
+    cfg.events.pop("geom_size_curriculum_event", None)
+
+  return cfg

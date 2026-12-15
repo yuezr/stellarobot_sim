@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" unit="millimeter" xml:lang="en-US" requiredextensions="p" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
+ <metadata name="Application">BambuStudio-01.10.01.50</metadata>
+ <metadata name="BambuStudio:3mfVersion">1</metadata>
+ <metadata name="CopyRight">"[]"</metadata>
+ <metadata name="Copyright">[]</metadata>
+ <metadata name="CreationDate">2025-02-07</metadata>
+ <metadata name="Description">&amp;lt;p&amp;gt;这是塑料锤子，享受吧&amp;lt;/p&amp;gt;</metadata>
+ <metadata name="DesignModelId">CNa985519e2c021d</metadata>
+ <metadata name="DesignProfileId">41302702</metadata>
+ <metadata name="DesignRegion">CN</metadata>
+ <metadata name="Designer">Bukaj</metadata>
+ <metadata name="DesignerCover">23a1791e-30f4-4212-918e-f218600b8be6.webp</metadata>
+ <metadata name="DesignerUserId">1841254837</metadata>
+ <metadata name="License">BY-SA</metadata>
+ <metadata name="ModificationDate">2025-02-07</metadata>
+ <metadata name="Origin">original</metadata>
+ <metadata name="ProfileCover">036d325b-bf54-49a3-a9da-8f03430a2c1d.webp</metadata>
+ <metadata name="ProfileDescription">&amp;lt;p&amp;gt;我用20%填充打印，但100%填充也很好&amp;lt;/p&amp;gt;</metadata>
+ <metadata name="ProfileTitle">0.2mm 层高, 3 层墙, 20% 填充</metadata>
+ <metadata name="ProfileUserId">1841254837</metadata>
+ <metadata name="ProfileUserName">Bukaj</metadata>
+ <metadata name="Thumbnail_Middle">/Metadata/plate_1.png</metadata>
+ <metadata name="Thumbnail_Small">/Metadata/plate_1_small.png</metadata>
+ <metadata name="Title">塑料锤子</metadata>
+ <metadata name="customXMLNS0:PTC_onshape_metadata">Body</metadata>
+ <resources>
+  <object id="2" p:UUID="00000001-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_1.model" objectid="1" p:UUID="00010000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0" />
+   </components>
+  </object>
+ </resources>
+ <build p:UUID="2c7c17d8-22b5-4d84-8835-1976022ea369">
+  <item objectid="2" p:UUID="00000002-b1ec-4553-aec9-835e5b724bb4" transform="-1 0 -1.2246468e-16 0 1 0 1.2246468e-16 0 -1 127.235347 114.911105 65" printable="1" />
+ </build>
+</model>

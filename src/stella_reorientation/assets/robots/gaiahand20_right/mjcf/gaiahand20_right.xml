@@ -1,0 +1,234 @@
+<mujoco model="gaiahand20_right">
+  <compiler angle="radian" meshdir="../meshes"/>
+  <option noslip_iterations="10"  />
+
+  <default>
+    <joint damping="0" armature="0.0002" />
+    <geom group="3" friction="0.7" solref="0.02 1.5" solimp="0.9 0.95 0.001" priority="1"/>
+    <default class="visual">
+      <geom contype="0" conaffinity="0" group="1" density="0"/>
+    </default>
+  </default>
+
+  <asset>
+    <mesh name="right_base_link" file="right_base_link.STL"/>
+    <mesh name="right_base_link_collision" file="right_base_link_collision_cvx.obj"/>
+    <mesh name="right_thumb_link_1" file="right_thumb_link_1.STL"/>
+    <mesh name="right_thumb_link_1_collision" file="right_thumb_link_1_collision_cvx.obj"/>
+    <mesh name="right_thumb_link_2" file="right_thumb_link_2.STL"/>
+    <mesh name="right_thumb_link_2_collision" file="right_thumb_link_2_collision_cvx.obj"/>
+    <mesh name="right_thumb_link_3" file="right_thumb_link_3.STL"/>
+    <mesh name="right_thumb_link_3_collision" file="right_thumb_link_3_collision_cvx.obj"/>
+    <mesh name="right_thumb_link_4" file="right_thumb_link_4.STL"/>
+    <mesh name="right_thumb_link_4_collision" file="right_thumb_link_4_collision_cvx.obj"/>
+    <mesh name="right_index_link_1" file="right_index_link_1.STL"/>
+    <mesh name="right_index_link_1_collision" file="right_index_link_1_collision_cvx.obj"/>
+    <mesh name="right_index_link_2" file="right_index_link_2.STL"/>
+    <mesh name="right_index_link_2_collision" file="right_index_link_2_collision_cvx.obj"/>
+    <mesh name="right_index_link_3" file="right_index_link_3.STL"/>
+    <mesh name="right_index_link_3_collision" file="right_index_link_3_collision_cvx.obj"/>
+    <mesh name="right_index_link_4" file="right_index_link_4.STL"/>
+    <mesh name="right_index_link_4_collision" file="right_index_link_4_collision_cvx.obj"/>
+    <mesh name="right_middle_link_1" file="right_middle_link_1.STL"/>
+    <mesh name="right_middle_link_1_collision" file="right_middle_link_1_collision_cvx.obj"/>
+    <mesh name="right_middle_link_2" file="right_middle_link_2.STL"/>
+    <mesh name="right_middle_link_2_collision" file="right_middle_link_2_collision_cvx.obj"/>
+    <mesh name="right_middle_link_3" file="right_middle_link_3.STL"/>
+    <mesh name="right_middle_link_3_collision" file="right_middle_link_3_collision_cvx.obj"/>
+    <mesh name="right_middle_link_4" file="right_middle_link_4.STL"/>
+    <mesh name="right_middle_link_4_collision" file="right_middle_link_4_collision_cvx.obj"/>
+    <mesh name="right_ring_link_1" file="right_ring_link_1.STL"/>
+    <mesh name="right_ring_link_1_collision" file="right_ring_link_1_collision_cvx.obj"/>
+    <mesh name="right_ring_link_2" file="right_ring_link_2.STL"/>
+    <mesh name="right_ring_link_2_collision" file="right_ring_link_2_collision_cvx.obj"/>
+    <mesh name="right_ring_link_3" file="right_ring_link_3.STL"/>
+    <mesh name="right_ring_link_3_collision" file="right_ring_link_3_collision_cvx.obj"/>
+    <mesh name="right_ring_link_4" file="right_ring_link_4.STL"/>
+    <mesh name="right_ring_link_4_collision" file="right_ring_link_4_collision_cvx.obj"/>
+    <mesh name="right_little_link_1" file="right_little_link_1.STL"/>
+    <mesh name="right_little_link_1_collision" file="right_little_link_1_collision_cvx.obj"/>
+    <mesh name="right_little_link_2" file="right_little_link_2.STL"/>
+    <mesh name="right_little_link_2_collision" file="right_little_link_2_collision_cvx.obj"/>
+    <mesh name="right_little_link_3" file="right_little_link_3.STL"/>
+    <mesh name="right_little_link_3_collision" file="right_little_link_3_collision_cvx.obj"/>
+    <mesh name="right_little_link_4" file="right_little_link_4.STL"/>
+    <mesh name="right_little_link_4_collision" file="right_little_link_4_collision_cvx.obj"/>
+  </asset>
+
+  <worldbody>
+    <body name="right_palm_link" pos="0 0 0">
+      <inertial pos="-0.00711688086264823 -3.29983049066548E-05 0.0666205772557893" mass="0.3549" fullinertia="0.000341774063594475 0.000217127006741417 0.000158849386504424 1.34859559837454E-06 -1.17060267936065E-05 8.96334959558747E-06" />
+      <geom pos="0 0 -0.0189301" type="mesh" rgba="1 1 1 1" mesh="right_base_link" class="visual"/>
+      <geom name="right_base_link_col" pos="0 0 -0.0189301" type="mesh" mesh="right_base_link_collision" contype="1" conaffinity="1"/>
+    <body name="right_thumb_link_1" pos="-0.01293 0.03237 0.0495009" quat="0.000137525 0.707107 0.00014272 0.707107">
+      <inertial pos="5.07789e-06 0.0145957 0.0184423" quat="0.677737 0.735071 0.0139005 -0.0122199" mass="0.0326" diaginertia="4.85441e-06 4.84312e-06 7.80469e-07"/>
+      <joint name="right_thumb_joint_1" pos="0 0 0" axis="0 0 1" range="-0.5236 0.5236" armature="0.0005"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="right_thumb_link_1" class="visual"/>
+      <geom name="right_thumb_link_1_col" type="mesh" mesh="right_thumb_link_1_collision" contype="1" conaffinity="1"/>
+      <body name="right_thumb_link_2" pos="0 0 0.02305" quat="0.707105 0 -0.707108 0">
+        <inertial pos="0.01 0 0" mass="0.0041" diaginertia="1.12477e-07 1.11747e-07 1.11747e-07"/>
+        <joint name="right_thumb_joint_2" pos="0 0 0" axis="0 0 -1" range="-0.5236 1.2217" armature="0.0005"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="right_thumb_link_2" class="visual"/>
+        <!-- <geom name="right_thumb_link_2_col" type="mesh" mesh="right_thumb_link_2_collision" contype="1" conaffinity="1"/> -->
+        <body name="right_thumb_link_3" pos="0.02 0 0" quat="0.707105 -0.707108 0 0">
+          <inertial pos="0.0151169 -0.00336552 2.83491e-06" quat="0.489833 0.489329 0.510707 0.509705" mass="0.0353" diaginertia="5.19047e-06 5.10628e-06 9.12412e-07"/>
+          <joint name="right_thumb_joint_3" pos="0 0 0" axis="0 0 1" range="0 1.5708"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="right_thumb_link_3" class="visual"/>
+          <geom name="right_thumb_link_3_col" type="mesh" mesh="right_thumb_link_3_collision" contype="1" conaffinity="1"/>
+          <body name="right_thumb_link_4" pos="0.0437 0 0">
+            <inertial pos="0.0145474 -0.00433278 6.91221e-06" quat="0.487936 0.478624 0.520977 0.511294" mass="0.0282" diaginertia="4.47306e-06 4.45627e-06 7.23678e-07"/>
+            <joint name="right_thumb_joint_4" pos="0 0 0" axis="0 0 1" range="0 1.5708"/>
+            <site name="right_thumb_tip" pos="0.03 0 0" size="0.004" type="sphere" />
+            <geom type="mesh" rgba="1 1 1 1" mesh="right_thumb_link_4" class="visual"/>
+            <geom name="right_thumb_link_4_col" type="mesh" mesh="right_thumb_link_4_collision" contype="1" conaffinity="1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_index_link_1" pos="-0.0017302 0.035891 0.11164" quat="0.000879987 0.707106 0.000885182 0.707106">
+      <inertial pos="-0.00451828 -5.12064e-06 0.00401212" quat="0.521514 0.478307 0.48175 0.516878" mass="0.0324" diaginertia="4.84792e-06 4.79774e-06 7.68135e-07"/>
+      <joint name="right_index_joint_1" pos="0 0 0" axis="0 0 1" range="-0.6981 0.3491" armature="0.0005"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="right_index_link_1" class="visual"/>
+      <geom name="right_index_link_1_col" type="mesh" mesh="right_index_link_1_collision" contype="0" conaffinity="0"/>
+      <body name="right_index_link_2" pos="0.0105 0 0" quat="0.707107 0.707107 0 0">
+        <inertial pos="0.0291733 -0.00169598 1.63691e-06" quat="0.513211 0.514287 0.485535 0.486189" mass="0.0412" diaginertia="5.61288e-06 5.50516e-06 1.0679e-06"/>
+        <joint name="right_index_joint_2" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="right_index_link_2" class="visual"/>
+        <geom name="right_index_link_2_col" type="mesh" mesh="right_index_link_2_collision" contype="2" conaffinity="2"/>
+        <body name="right_index_link_3" pos="0.0489 0.00312 0">
+          <inertial pos="0.0105434 -0.00352592 6.94093e-09" quat="0.506881 0.50685 0.493049 0.493028" mass="0.0057" diaginertia="4.62974e-07 4.08611e-07 1.88475e-07"/>
+          <joint name="right_index_joint_3" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="right_index_link_3" class="visual"/>
+          <geom name="right_index_link_3_col" type="mesh" mesh="right_index_link_3_collision" contype="1" conaffinity="1"/>
+          <body name="right_index_link_4" pos="0.03 8.7855e-05 0">
+            <inertial pos="0.0092654 -0.00334131 -2.82651e-05" quat="0.506546 0.5111 0.489483 0.49254" mass="0.0082" diaginertia="6.66846e-07 5.86539e-07 2.07931e-07"/>
+            <joint name="right_index_joint_4" pos="0 0 0" axis="0 0 1" range="0 1.5708"/>
+            <site name="right_index_tip" pos="0.025 0 0" size="0.004" type="sphere" />
+            <geom type="mesh" rgba="1 1 1 1" mesh="right_index_link_4" class="visual"/>
+            <geom name="right_index_link_4_col" type="mesh" mesh="right_index_link_4_collision" contype="1" conaffinity="1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_middle_link_1" pos="-0.00173015 0.0113501 0.115657" quat="0.000873199 0.707106 0.000873199 0.707106">
+      <inertial pos="-0.00344109 -5.30666e-06 0.003972" quat="0.521498 0.478323 0.481763 0.516867" mass="0.031" diaginertia="4.82284e-06 4.77264e-06 7.40114e-07"/>
+      <joint name="right_middle_joint_1" pos="0 0 0" axis="0 0 1" range="-0.5236 0.5236" armature="0.0005"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="right_middle_link_1" class="visual"/>
+      <geom name="right_middle_link_1_col" type="mesh" mesh="right_middle_link_1_collision" contype="0" conaffinity="0"/>
+      <body name="right_middle_link_2" pos="0.0105 0 0" quat="0.707107 0.707107 0 0">
+        <inertial pos="0.0291756 -0.00170494 -2.42961e-06" quat="0.513211 0.514287 0.485535 0.486189" mass="0.0412" diaginertia="5.61288e-06 5.50516e-06 1.0679e-06"/>
+        <joint name="right_middle_joint_2" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="right_middle_link_2" class="visual"/>
+        <geom name="right_middle_link_2_col" type="mesh" mesh="right_middle_link_2_collision" contype="2" conaffinity="2"/>
+        <body name="right_middle_link_3" pos="0.0489 0.00312 0">
+          <inertial pos="0.0105331 -0.00355678 7.04659e-09" quat="0.506159 0.506128 0.493791 0.49377" mass="0.0057" diaginertia="4.62975e-07 4.08612e-07 1.88475e-07"/>
+          <joint name="right_middle_joint_3" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="right_middle_link_3" class="visual"/>
+          <geom name="right_middle_link_3_col" type="mesh" mesh="right_middle_link_3_collision" contype="1" conaffinity="1"/>
+          <body name="right_middle_link_4" pos="0.03 0 0">
+            <inertial pos="0.008495 -0.00439841 3.32228e-07" quat="0.51205 0.511995 0.487724 0.487639" mass="0.0068" diaginertia="6.11069e-07 5.3133e-07 1.72236e-07"/>
+            <joint name="right_middle_joint_4" pos="0 0 0" axis="0 0 1" range="0 1.5708"/>
+            <site name="right_middle_tip" pos="0.025 0 0" size="0.004" type="sphere" />
+            <geom type="mesh" rgba="1 1 1 1" mesh="right_middle_link_4" class="visual"/>
+            <geom name="right_middle_link_4_col" type="mesh" mesh="right_middle_link_4_collision" contype="1" conaffinity="1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_ring_link_1" pos="-0.00173015 -0.013147 0.110664" quat="0.000140223 0.707107 0.000140223 0.707107">
+      <inertial pos="-0.00344109 -5.32213e-06 0.003972" quat="0.521498 0.478323 0.481763 0.516867" mass="0.031" diaginertia="4.82284e-06 4.77264e-06 7.40113e-07"/>
+      <joint name="right_ring_joint_1" pos="0 0 0" axis="0 0 1" range="-0.3491 0.6109" armature="0.0005"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="right_ring_link_1" class="visual"/>
+      <geom name="right_ring_link_1_col" type="mesh" mesh="right_ring_link_1_collision" contype="0" conaffinity="0"/>
+      <body name="right_ring_link_2" pos="0.0105 0 0" quat="0.707107 0.707107 0 0">
+        <inertial pos="0.0291815 -0.0017201 1.33446e-05" quat="0.51321 0.514288 0.485534 0.48619" mass="0.0411" diaginertia="5.61263e-06 5.5051e-06 1.06765e-06"/>
+        <joint name="right_ring_joint_2" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="right_ring_link_2" class="visual"/>
+        <geom name="right_ring_link_2_col" type="mesh" mesh="right_ring_link_2_collision" contype="2" conaffinity="2"/>
+        <body name="right_ring_link_3" pos="0.0489 0.00312 0">
+          <inertial pos="0.0105331 -0.00355678 7.29925e-09" quat="0.506159 0.506128 0.493791 0.49377" mass="0.0057" diaginertia="4.62975e-07 4.08612e-07 1.88476e-07"/>
+          <joint name="right_ring_joint_3" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="right_ring_link_3" class="visual"/>
+          <geom name="right_ring_link_3_col" type="mesh" mesh="right_ring_link_3_collision" contype="1" conaffinity="1"/>
+          <body name="right_ring_link_4" pos="0.03 0 0">
+            <inertial pos="0.00925382 -0.00337325 -2.8264e-05" quat="0.505706 0.510244 0.49038 0.493396" mass="0.0082" diaginertia="6.66845e-07 5.86538e-07 2.07931e-07"/>
+            <joint name="right_ring_joint_4" pos="0 0 0" axis="0 0 1" range="0 1.5708"/>
+            <site name="right_ring_tip" pos="0.025 0 0" size="0.004" type="sphere" />
+            <geom type="mesh" rgba="1 1 1 1" mesh="right_ring_link_4" class="visual"/>
+            <geom name="right_ring_link_4_col" type="mesh" mesh="right_ring_link_4_collision" contype="1" conaffinity="1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_little_link_1" pos="-0.00173015 -0.0375604 0.103674" quat="0.000873199 0.707106 0.000873199 0.707106">
+      <inertial pos="-0.00344121 -5.40221e-06 0.003972" quat="0.521498 0.478323 0.481763 0.516867" mass="0.031" diaginertia="4.82284e-06 4.77264e-06 7.40114e-07"/>
+      <joint name="right_little_joint_1" pos="0 0 0" axis="0 0 1" range="0 0.6981" armature="0.0005"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="right_little_link_1" class="visual"/>
+      <geom name="right_little_link_1_col" type="mesh" mesh="right_little_link_1_collision" contype="0" conaffinity="0"/>
+      <body name="right_little_link_2" pos="0.0105 0 0" quat="0.707107 0.707107 0 0">
+        <inertial pos="0.0288872 -0.00181721 -2.24065e-06" quat="0.51321 0.514291 0.485531 0.486189" mass="0.0418" diaginertia="5.61345e-06 5.50627e-06 1.06901e-06"/>
+        <joint name="right_little_joint_2" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="right_little_link_2" class="visual"/>
+        <geom name="right_little_link_2_col" type="mesh" mesh="right_little_link_2_collision" contype="2" conaffinity="2"/>
+        <body name="right_little_link_3" pos="0.0489 0.00312 0">
+          <inertial pos="0.0105331 -0.00355678 7.0466e-09" quat="0.506159 0.506128 0.493791 0.49377" mass="0.0057" diaginertia="4.62975e-07 4.08612e-07 1.88476e-07"/>
+          <joint name="right_little_joint_3" pos="0 0 0" axis="0 0 1" range="0.0 1.5708"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="right_little_link_3" class="visual"/>
+          <geom name="right_little_link_3_col" type="mesh" mesh="right_little_link_3_collision" contype="1" conaffinity="1"/>
+          <body name="right_little_link_4" pos="0.03 0 0">
+            <inertial pos="0.00925382 -0.00337325 -2.82647e-05" quat="0.505706 0.510244 0.49038 0.493396" mass="0.0082" diaginertia="6.66845e-07 5.86538e-07 2.07931e-07"/>
+            <joint name="right_little_joint_4" pos="0 0 0" axis="0 0 1" range="0 1.5708"/>
+            <site name="right_little_tip" pos="0.025 0 0" size="0.004" type="sphere" />
+            <geom type="mesh" rgba="1 1 1 1" mesh="right_little_link_4" class="visual"/>
+            <geom name="right_little_link_4_col" type="mesh" mesh="right_little_link_4_collision" contype="1" conaffinity="1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Thumb actuators -->
+    <position name="right_thumb_joint_1_actuator" joint="right_thumb_joint_1" kp="0.40844710645048043" kv="0.020882010257063675" ctrlrange="-0.5236 0.5236" forcerange="-0.4452 0.4452" />
+    <position name="right_thumb_joint_2_actuator" joint="right_thumb_joint_2" kp="0.6858601063643346" kv="0.030610939996373314" ctrlrange="-0.5236 1.2217" forcerange="-0.4259 0.4259" />
+    <position name="right_thumb_joint_3_actuator" joint="right_thumb_joint_3" kp="0.2391112196099482" kv="0.010181475050560962" ctrlrange="0. 1.5708" forcerange="-0.1888 0.1888" />
+    <position name="right_thumb_joint_4_actuator" joint="right_thumb_joint_4" kp="0.20736128319711747" kv="0.00909698844675045" ctrlrange="0. 1.5708" forcerange="-0.1468 0.1468" />
+    <!-- Index actuators -->
+    <position name="right_index_joint_1_actuator" joint="right_index_joint_1" kp="0.37352218155860073" kv="0.01882274330029718" ctrlrange="-0.6981 0.3491" forcerange="-0.6188 0.6188" />
+    <position name="right_index_joint_2_actuator" joint="right_index_joint_2" kp="0.45592448909027794" kv="0.019798167597016643" ctrlrange="0.0 1.5708" forcerange="-0.1822 0.1822" />
+    <position name="right_index_joint_3_actuator" joint="right_index_joint_3" kp="0.24368366649522863" kv="0.010477031953162727" ctrlrange="0.0 1.5708" forcerange="-0.2251 0.2251" />
+    <!-- Middle actuators -->
+    <position name="right_middle_joint_1_actuator" joint="right_middle_joint_1" kp="0.3687093483646485" kv="0.01848622487024593" ctrlrange="-0.5236 0.5236" forcerange="-0.6494 0.6494" />
+    <position name="right_middle_joint_2_actuator" joint="right_middle_joint_2" kp="0.4164253443634641" kv="0.018032947229953678" ctrlrange="0.0 1.5708" forcerange="-0.1827 0.1827" />
+    <position name="right_middle_joint_3_actuator" joint="right_middle_joint_3" kp="0.22218607502059182" kv="0.009592200014076666" ctrlrange="0.0 1.5708" forcerange="-0.2078 0.2078" />
+    <!-- Ring actuators -->
+    <position name="right_ring_joint_1_actuator" joint="right_ring_joint_1" kp="0.35718151495111794" kv="0.018376606800780005" ctrlrange="-0.3491 0.6109" forcerange="-0.6389 0.6389" />
+    <position name="right_ring_joint_2_actuator" joint="right_ring_joint_2" kp="0.42977315313086895" kv="0.01867700966212433" ctrlrange="0.0 1.5708" forcerange="-0.1832 0.1832" />
+    <position name="right_ring_joint_3_actuator" joint="right_ring_joint_3" kp="0.24930151196247122" kv="0.01059512121009555" ctrlrange="0.0 1.5708" forcerange="-0.2249 0.2249" />
+    <!-- Little actuators -->
+    <position name="right_little_joint_1_actuator" joint="right_little_joint_1" kp="0.3655325975433942" kv="0.018616960278988272" ctrlrange="0. 0.6981" forcerange="-0.6441 0.6441" />
+    <position name="right_little_joint_2_actuator" joint="right_little_joint_2" kp="0.41393113081120425" kv="0.018732177029667153" ctrlrange="0.0 1.5708" forcerange="-0.1798 0.1798" />
+    <position name="right_little_joint_3_actuator" joint="right_little_joint_3" kp="0.22729367621965954" kv="0.00951005441616486" ctrlrange="0.0 1.5708" forcerange="-0.2384 0.2384" />
+  </actuator>
+
+  <equality>
+    <joint joint1="right_index_joint_4" joint2="right_index_joint_3" polycoef="0.00056309 0.16688277 0.34859814 -0.10241536 0.04765188" />
+    <joint joint1="right_middle_joint_4" joint2="right_middle_joint_3" polycoef="0.00056309 0.16688277 0.34859814 -0.10241536 0.04765188" />
+    <joint joint1="right_ring_joint_4" joint2="right_ring_joint_3" polycoef="0.00056309 0.16688277 0.34859814 -0.10241536 0.04765188" />
+    <joint joint1="right_little_joint_4" joint2="right_little_joint_3" polycoef="0.00056309 0.16688277 0.34859814 -0.10241536 0.04765188" />
+  </equality>
+
+  <contact>
+    <exclude body1="right_palm_link" body2="right_thumb_link_1" />
+    <exclude body1="right_palm_link" body2="right_thumb_link_2" />
+    <exclude body1="right_palm_link" body2="right_index_link_1" />
+    <exclude body1="right_palm_link" body2="right_index_link_2" />
+    <exclude body1="right_palm_link" body2="right_middle_link_1" />
+    <exclude body1="right_palm_link" body2="right_middle_link_2" />
+    <exclude body1="right_palm_link" body2="right_ring_link_1" />
+    <exclude body1="right_palm_link" body2="right_ring_link_2" />
+    <exclude body1="right_palm_link" body2="right_little_link_1" />
+    <exclude body1="right_palm_link" body2="right_little_link_2" />
+  </contact>
+</mujoco>

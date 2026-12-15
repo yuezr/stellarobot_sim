@@ -1,0 +1,90 @@
+version: 1
+family: tag16h5
+tag_size_m: 0.02
+cube_size_m: 0.05
+inward_normal_sign: -1
+faces:
+  0:
+    color_rgb:
+    - 229
+    - 57
+    - 53
+    # Outward normal of the physical cube face for ID 0.
+    cube_axis: [0, 0, 1]
+    calibrated: true
+    center_offset_tag_m:
+    - 0.013249844630013226
+    - 0.013896314138700155
+    - 0.024795406162550965
+    tag_square_side_m: 0.027239308976090372
+    calibration_frames: 30
+  1:
+    color_rgb:
+    - 67
+    - 160
+    - 71
+    # Outward normal of the physical cube face for ID 1.
+    cube_axis: [0, 0, -1]
+    calibrated: true
+    center_offset_tag_m:
+    - 0.013425897150728332
+    - 0.01388431523187916
+    - 0.024933906656809522
+    tag_square_side_m: 0.02731240833205264
+    calibration_frames: 30
+  2:
+    color_rgb:
+    - 30
+    - 136
+    - 229
+    # Outward normal of the physical cube face for ID 2.
+    cube_axis: [0, -1, 0]
+    calibrated: true
+    center_offset_tag_m:
+    - 0.013208978891467113
+    - 0.013630152714273319
+    - 0.024951326686692823
+    tag_square_side_m: 0.026894137991756897
+    calibration_frames: 30
+  3:
+    color_rgb:
+    - 253
+    - 216
+    - 53
+    # Outward normal of the physical cube face for ID 3.
+    cube_axis: [0, 1, 0]
+    calibrated: true
+    center_offset_tag_m:
+    - 0.01331322327584037
+    - 0.013936622303070445
+    - 0.024878154210939668
+    tag_square_side_m: 0.027239269459643774
+    calibration_frames: 30
+  4:
+    color_rgb:
+    - 142
+    - 36
+    - 170
+    # Outward normal of the physical cube face for ID 4.
+    cube_axis: [1, 0, 0]
+    calibrated: true
+    center_offset_tag_m:
+    - 0.013393568172593514
+    - 0.013817534013574745
+    - 0.02492756113601171
+    tag_square_side_m: 0.027327247458492465
+    calibration_frames: 30
+  5:
+    color_rgb:
+    - 0
+    - 172
+    - 193
+    # Outward normal of the physical cube face for ID 5.
+    cube_axis: [-1, 0, 0]
+    calibrated: true
+    center_offset_tag_m:
+    - 0.0133380540645575
+    - 0.013927439014428063
+    - 0.025008202848392006
+    tag_square_side_m: 0.027307162344657108
+    calibration_frames: 30

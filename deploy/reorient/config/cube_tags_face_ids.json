@@ -1,0 +1,135 @@
+{
+    "description": "Cube ArUco face-ID configuration: each face uses one repeated marker ID; marker rotation encodes the 2x2 position.",
+    "cube_size": 0.054,
+    "tag_size": 0.015,
+    "tag_center_offset": 0.018,
+    "marker_family": "tag16h5",
+    "apriltag_corner_order": "pupil_to_aruco",
+    "layout": "face_id_rotation_2x2",
+    "face_ids": {
+        "TOP": 0,
+        "BOTTOM": 1,
+        "FRONT": 2,
+        "BACK": 3,
+        "LEFT": 5,
+        "RIGHT": 4
+    },
+    "position_rotations": {
+        "TL": 0,
+        "TR": 90,
+        "BR": 180,
+        "BL": 270
+    },
+    "face_rotations": {
+        "TOP": 0,
+        "BOTTOM": 0,
+        "FRONT": 0,
+        "BACK": 0,
+        "LEFT": 0,
+        "RIGHT": 0
+    },
+    "face_axes": {
+        "TOP": {
+            "center": [
+                0,
+                0,
+                1
+            ],
+            "u": [
+                1,
+                0,
+                0
+            ],
+            "v": [
+                0,
+                1,
+                0
+            ]
+        },
+        "BOTTOM": {
+            "center": [
+                0,
+                0,
+                -1
+            ],
+            "u": [
+                1,
+                0,
+                0
+            ],
+            "v": [
+                0,
+                -1,
+                0
+            ]
+        },
+        "FRONT": {
+            "center": [
+                0,
+                -1,
+                0
+            ],
+            "u": [
+                1,
+                0,
+                0
+            ],
+            "v": [
+                0,
+                0,
+                1
+            ]
+        },
+        "BACK": {
+            "center": [
+                0,
+                1,
+                0
+            ],
+            "u": [
+                -1,
+                0,
+                0
+            ],
+            "v": [
+                0,
+                0,
+                1
+            ]
+        },
+        "LEFT": {
+            "center": [
+                -1,
+                0,
+                0
+            ],
+            "u": [
+                0,
+                -1,
+                0
+            ],
+            "v": [
+                0,
+                0,
+                1
+            ]
+        },
+        "RIGHT": {
+            "center": [
+                1,
+                0,
+                0
+            ],
+            "u": [
+                0,
+                1,
+                0
+            ],
+            "v": [
+                0,
+                0,
+                1
+            ]
+        }
+    }
+}

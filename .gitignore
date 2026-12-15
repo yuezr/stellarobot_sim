@@ -1,0 +1,125 @@
+# Python
+__pycache__/
+__pycache__
+*.pyc
+*.pyo
+*.egg
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+
+# Linter / type checker cache
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Training outputs
+outputs/
+logs/
+wandb/
+checkpoints/
+
+# Worktrees
+.worktrees/
+
+# Claude
+.claude/
+CLAUDE.md
+AGENTS.md
+
+# Codex
+.codex
+
+# Pixi
+.pixi/
+
+# Release assets — users download + unzip + rename these into the repo
+# root per docs/sim2real/setup.md §3; they shouldn't be committed.
+stella-reorientation-*-assets.zip
+stella-reorientation-*-assets/
+/release-assets/
+
+experiments/
+*.npy
+*.npz
+*.log
+
+# Model files
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.pickle
+
+# Video files
+*.mp4
+*.avi
+*.mov
+*.mkv
+videos/
+
+# Scene files
+*.usd
+
+# MuJoCo
+MUJOCO_LOG.TXT
+
+# GPU cache
+nv_shadercache/
+
+# Project specific
+MvSdkLog/
+MVS-*.deb
+pyrightconfig.json
+stella-reorientation.code-workspace
+
+# Environment / secrets
+.env
+*.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Docs (local working files)
+docs/internal/
+docs/design/
+docs/plans/
+docs/dev/
+docs/superpowers/
+
+# Intentionally local scratch/debug workspace. If we add tracked fixtures, they
+# should live in a separate non-ignored test-data path.
+tests/debug/
+
+# Grasp object datasets (hundreds of MB of meshes / manifests). Populate
+# src/stella_reorientation/assets/datasets/grasp_objects/ locally (or set
+# STELLA_GRASP_OBJECT_ROOT to another path).
+src/stella_reorientation/assets/datasets/grasp_objects/
+
+.codex/
+
+# Local training scratch (untracked).
+src/stella_reorientation/tasks/reorient/train_scripts/
+
+# Per-developer AI tooling / editor config and scratch (local only).
+.agents/
+.cursor/
+prompt.md
+autoresearch/*/data/
+
+# Released baseline artifacts: the deployable policy and its evidence. These are
+# deliberately versioned despite the blanket *.pt / *.onnx / *.mp4 rules above --
+# they are the reproducible output of a documented run, not training scratch.
+!releases/**/*.pt
+!releases/**/*.onnx
+!releases/**/*.mp4

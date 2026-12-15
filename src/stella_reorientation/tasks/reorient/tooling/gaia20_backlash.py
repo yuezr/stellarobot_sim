@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Passive, load-driven play in the two proximal axes of each Gaia20 finger.
+
+The motor retains its original armature, servo and angle sensor. A coaxial
+unactuated hinge on the same link lets the contact solver move the output
+relative to that shaft. No command deadband is applied in this mode.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import replace
+from functools import partial
+
+import mujoco
+import numpy as np
+from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.managers.scene_entity_config import SceneEntityCfg
+
+from stella_reorientation.assets.robots.gaiahand20_right.tag_mount import (
+  BASE_NAME,
+  MESH_POS,
+  Mount,
+)
+
+# Relative widths for a sensitivity test, not measured hardware parameters.
+FINGER_SCALES = {
+  "thumb": 1.0,
+  "index": 1.0,
+  "middle": 0.75,
+  "ring": 0.50,
+  "little": 0.25,
+}
+ROOT_AXES = (1, 2)
+PHYSICS_DT = 0.001
+ORIGINAL_JOINTS = tuple(
+  f"right_{finger}_joint_{i}" for finger in FINGER_SCALES for i in range(1, 5)
+)
+
+
+def gap_widths_deg(max_gap_deg: float) -> dict[str, float]:
+  """Full stop-to-stop angular travel, measured at each joint (not at the tip)."""
+  if not math.isfinite(max_gap_deg) or max_gap_deg < 0:
+    raise ValueError("Maximum gap must be finite and nonnegative")
+  return {finger: max_gap_deg * scale for finger, scale in FINGER_SCALES.items()}
+
+
+def _spec_with_play(
+  make_spec: Callable[[], mujoco.MjSpec], max_gap_deg: float
+) -> mujoco.MjSpec:
+  spec = make_spec()
+  for finger, width in gap_widths_deg(max_gap_deg).items():
+    half = math.radians(width) / 2
+    for axis in ROOT_AXES:
+      name = f"right_{finger}_joint_{axis}"
+      motor = spec.joint(name)
+      if (
+        motor is None
+        or motor.type != mujoco.mjtJoint.mjJNT_HINGE
+        or motor.armature <= 0
+      ):
+        raise ValueError(f"Expected a motor hinge with positive armature at {name}")
+      # Keep the new name outside the actuator and joint-reset regexes.
+      # MuJoCo's two-hinge backlash model: the link angle is motor + play.
+      motor.parent.add_joint(
+        name=f"play_{finger}_{axis}",
+        type=mujoco.mjtJoint.mjJNT_HINGE,
+        pos=motor.pos,
+        axis=motor.axis,
+        armature=0.0,
+        damping=0.0,
+        stiffness=0.0,
+        frictionloss=0.0,
+        limited=True,
+        range=(-half, half),
+        solref_limit=(2 * PHYSICS_DT, 1.0),
+        solimp_limit=(0.99, 0.99, 0.001, 0.5, 2.0),
+      )
+  return spec
+
+
+def _rotation(quat):
+  mat = np.empty(9)
+  q = np.array(quat, dtype=np.float64)
+  mujoco.mju_quat2Mat(mat, q / np.linalg.norm(q))
+  return mat.reshape(3, 3)
+
+
+def _level_mount(cfg: ManagerBasedRlEnvCfg) -> None:
+  """Put the CAD underside at z=0, preserving cube position in the palm."""
+  robot, cube = cfg.scene.entities["robot"], cfg.scene.entities["object"]
+  old = robot.init_state
+  angle = math.radians(-105) / 2
+  quat = (math.cos(angle), 0.0, math.sin(angle), 0.0)
+  rotation = _rotation(quat)
+  pos = np.array([0.0, 0.0, 0.125]) - rotation @ MESH_POS
+  offset = _rotation(old.rot).T @ (np.array(cube.init_state.pos) - old.pos)
+  robot.init_state = replace(old, pos=tuple(pos), rot=quat)
+  cube.init_state = replace(cube.init_state, pos=tuple(pos + rotation @ offset))
+  cfg.events["reset_robot_pose"].params["pose_range"] = {}
+
+
+def configure_passive_play(
+  cfg: ManagerBasedRlEnvCfg,
+  max_gap_deg: float,
+  *,
+  mount: Mount | None = None,
+  level: bool = False,
+) -> None:
+  """Configure a fresh play config, including the matched zero-gap control."""
+  gap_widths_deg(max_gap_deg)
+  control_dt = cfg.sim.mujoco.timestep * cfg.decimation
+  decimation = round(control_dt / PHYSICS_DT)
+  if not math.isclose(decimation * PHYSICS_DT, control_dt):
+    raise ValueError("Cannot preserve the policy period with this physics step")
+  cfg.sim.mujoco.timestep = PHYSICS_DT
+  cfg.decimation = decimation
+  robot = cfg.scene.entities["robot"]
+  if level:
+    _level_mount(cfg)
+  if max_gap_deg > 0:
+    robot.spec_fn = partial(_spec_with_play, robot.spec_fn, max_gap_deg)
+  if mount is not None:
+    robot.spec_fn = partial(mount.wrap, robot.spec_fn, PHYSICS_DT)
+    cfg.viewer.body_name = BASE_NAME
+    cfg.viewer.origin_type = cfg.viewer.OriginType.WORLD
+    cfg.viewer.distance = 0.60
+    cfg.viewer.elevation = -31.0
+    cfg.viewer.azimuth = 54.0
+    cfg.viewer.lookat = tuple(np.array(robot.init_state.pos) + (0.029, 0.0, 0.0))
+    # Keep the training calibration at zero deflection. The virtual tag and
+    # goal reference follow the stand, while grasp and drop follow the palm.
+    cfg.commands["reorient_command"].palm_body_pattern = BASE_NAME
+    for group in ("policy", "critic"):
+      for name, term in cfg.observations[group].terms.items():
+        if name in (
+          "cube_pos_in_tag",
+          "cube_ori_error",
+          "cube_pos_in_tag_clean",
+          "cube_ori_error_clean",
+        ):
+          term.params["robot_cfg"] = SceneEntityCfg("robot", body_names=(BASE_NAME,))
+    cfg.observations["critic"].terms["palm_rot_6d"].params["asset_cfg"] = (
+      SceneEntityCfg("robot", body_names=("right_palm_link",))
+    )
+  if max_gap_deg == 0 and (mount is None or mount.gap_deg == 0):
+    return
+  # New passive coordinates are physical state only. Select the original 20
+  # channels in checkpoint order. qpos_error already uses the 16 actuator IDs.
+  critic = cfg.observations["critic"].terms
+  terms = (
+    cfg.observations["policy"].terms["noisy_joint_angles"],
+    critic["joint_angles"],
+    critic["true_joint_pos"],
+    critic["true_joint_vel"],
+    cfg.rewards["hand_pose"],
+    cfg.metrics["joint_acceleration_rms"],
+    cfg.metrics["joint_vel_rms"],
+  )
+  for term in terms:
+    term.params["asset_cfg"] = SceneEntityCfg(
+      "robot", joint_names=ORIGINAL_JOINTS, preserve_order=True
+    )
+  critic["dr_params"].params["robot_cfg"].joint_names = ORIGINAL_JOINTS

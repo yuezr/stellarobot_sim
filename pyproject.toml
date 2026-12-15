@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stella-reorientation"
+version = "0.1.0"
+description = "Reorientation training, evaluation, and sim-to-real deployment for Stellarobot dexterous hands."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Stellarobot" }]
+keywords = ["reinforcement-learning", "robotics", "dexterous-manipulation", "mujoco", "sim-to-real", "gaia20", "pantheon15q"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Robotics",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/stellarobot/stella-reorientation"
+Repository = "https://github.com/stellarobot/stella-reorientation"
+Issues = "https://github.com/stellarobot/stella-reorientation/issues"
+Changelog = "https://github.com/stellarobot/stella-reorientation/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/stellarobot/stella-reorientation/tree/main/docs"
+
+[project.entry-points."mjlab.tasks"]
+stella_reorientation = "stella_reorientation.tasks"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stella_reorientation = [
+  "assets/README.md",
+  "assets/**/*",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = [
+    "slow: marks tests as slow / pollutes mujoco_warp global state (deselect with -m 'not slow')",
+    "pipeline: configuration and data-flow invariant tests",
+]
+
+[tool.ruff]
+indent-width = 2
+src = ["src/stella_reorientation"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+# B008: SceneEntityCfg(...) in default args is the established mjlab
+# term-function convention — keep parity with upstream task examples.
+ignore = ["B008"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+ignore = ["./typings"]
+# pyright is a local-only dev tool; CI skips it. The mjlab pypi wheel's
+# type stubs diverge from the mujoco-warp stubs bundled in the pixi env,
+# so CI runs would surface stub-mismatch noise rather than real bugs. Run
+# Run `pyright src/stella_reorientation/` locally; zero actionable errors are expected.
