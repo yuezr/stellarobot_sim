@@ -201,3 +201,27 @@ env -u PYTHONPATH .pixi/envs/deploy/bin/python scripts/play/eval_gaia20_reorient
 
 - 成功率统计首回合至少达到一次目标的环境比例，掉块率包含达到目标后又掉块的环境。查看 `success_without_drop_pct` 可同时要求至少一次成功和全程未掉块。
 - `control_tick_mount` 每 50 ms 采样一次。峰值包含开局，均值、角速度均方根和贴近限位比例从第 1 秒后统计，只计首回合存活样本。接近限位指绝对偏角达到单边上限的 95%。这些采样无法捕获控制帧间的所有尖峰。
+
+## 8. 单独评估拇指与食指之间的飞出风险
+
+`Gaia20Hand_Reorient_ThumbIndex` 在原版 Gaia20 方块重定向任务上增加两项奖励。原任务 `Gaia20Hand_Reorient` 和轻量版保持原有奖励。新任务单独设置训练记录名 `Reorient_ThumbIndex`，不改变策略输入、动作、目标采样或掉块判定。机械背隙和底座仍由评测脚本的参数控制。此任务本身没有开启训练时的背隙随机化。
+
+| 奖励项 | 试验权重 | 触发条件 |
+|---|---:|---|
+| `thumb_index_outward_speed` | −3 | 方块位于虎口对应范围且向外速度超过 0.10 m/s。在出口内侧 60 mm 内逐渐增强，速度项在 0.40 m/s 饱和 |
+| `thumb_index_support_loss` | −6 | 方块中心距出口小于 30 mm 且仍向外运动。无支撑时最大，只有一处支撑时减半，两处及以上为零 |
+
+[计算代码](../src/stella_reorientation/tasks/reorient/mdp/rewards.py) 用右手拇指和食指各自的第二关节到指尖的线段近似虎口边界，以手掌局部 +Y 为向外方向。先扣除手掌平移及角速度在方块中心引起的速度。方块随整手运动、相对静止或向内回收时，两项惩罚都为零。横向范围使用 50 mm 方块的半边长做过渡。两个原始惩罚都在 0 到 1 之间，再由奖励管理器应用权重和时间步长。
+
+支撑估计复用手掌、近端指节、远端指节与方块的接触信号。手掌算一处，每根手指最多算一处。接触数量只近似支撑情况，尚未考虑力的方向、接触强度或方块棱角朝向。[配置文件](../src/stella_reorientation/tasks/reorient/config/gaia20_hand/env_cfgs.py) 中的权重及上述阈值均为初值，需通过多种子对照验证。
+
+在已安装环境、保留原检查点的服务器工作目录运行以下命令。新克隆的源码快照不含训练权重，使用其他位置的模型时请传入 `--checkpoint-file`。
+
+```bash
+cd /home/cjc/stella-reorientation
+env -u PYTHONPATH .pixi/envs/deploy/bin/python scripts/play/eval_gaia20_reorient.py \
+  --task Gaia20Hand_Reorient_ThumbIndex --viewer native --device cuda:0 \
+  --num-envs 1 --mount-gap-deg 2 --backlash-deg 4
+```
+
+该命令只回放旧策略，可从启动时的奖励列表确认两项已注册。旧策略的权重固定，回放中新计算的惩罚不会改变其动作。需要使用新奖励训练或微调后，再对比掉块率、虎口飞出比例及每回合达标次数。

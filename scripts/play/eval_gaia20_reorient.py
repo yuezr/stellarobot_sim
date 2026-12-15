@@ -43,7 +43,7 @@ from stella_reorientation.tasks.reorient.tooling.gaia20_backlash import (
 from stella_reorientation.utils.play_runner import run_play_with_cfg
 from stella_reorientation.utils.task_cfg_utils import prepare_task_cfgs
 
-TASK = "Gaia20Hand_Reorient"
+DEFAULT_TASK = "Gaia20Hand_Reorient"
 DEFAULT_CKPT = Path(
   "logs/rsl_rl/gaia20_reorient/2026-07-25_21-25-07_Reorient/model_4999.pt"
 )
@@ -301,7 +301,7 @@ def mount_label(gap):
 
 
 def run_batch(args, metadata, n, gap, directory, mount_gap):
-  env_cfg, agent_cfg = prepare_task_cfgs(TASK, [], play=True)
+  env_cfg, agent_cfg = prepare_task_cfgs(args.task, [], play=True)
   env_cfg.seed = args.seed
   mount = None
   level = False
@@ -337,7 +337,7 @@ def run_batch(args, metadata, n, gap, directory, mount_gap):
     viewer=args.viewer or "auto",
   )
   if args.viewer:
-    run_play_with_cfg(TASK, cfg, env_cfg, agent_cfg)
+    run_play_with_cfg(args.task, cfg, env_cfg, agent_cfg)
     return
   device = torch.device(metadata["device"])
   stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -356,7 +356,7 @@ def run_batch(args, metadata, n, gap, directory, mount_gap):
       print(f"[sweep] full gap (deg) {metadata['finger_gap_deg']}", flush=True)
   out = directory / f"{prefix}_{stamp}.json"
   run_play_with_cfg(
-    TASK,
+    args.task,
     cfg,
     env_cfg,
     agent_cfg,
@@ -423,6 +423,11 @@ def parse_mount_gap(value):
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument(
+    "--task",
+    choices=(DEFAULT_TASK, "Gaia20Hand_Reorient_ThumbIndex"),
+    default=DEFAULT_TASK,
+  )
   parser.add_argument("--checkpoint-file", type=Path, default=DEFAULT_CKPT)
   parser.add_argument("--seed", type=int, default=41)
   parser.add_argument("--device", default="cuda:0")
@@ -517,7 +522,7 @@ def main():
   if directory is not None:
     directory.mkdir(parents=True, exist_ok=True)
   metadata = dict(
-    task=TASK,
+    task=args.task,
     play=True,
     seed=args.seed,
     device=str(device),

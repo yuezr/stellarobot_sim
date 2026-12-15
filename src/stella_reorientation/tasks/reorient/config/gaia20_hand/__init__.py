@@ -18,6 +18,14 @@ register_mjlab_task(
 )
 
 register_mjlab_task(
+  task_id="Gaia20Hand_Reorient_ThumbIndex",
+  env_cfg=gaia20_hand_reorient_env_cfg(thumb_index_rewards=True),
+  play_env_cfg=gaia20_hand_reorient_env_cfg(play=True, thumb_index_rewards=True),
+  rl_cfg=gaia20_hand_reorient_ppo_runner_cfg(run_name="Reorient_ThumbIndex"),
+  runner_cls=StellaOnPolicyRunner,
+)
+
+register_mjlab_task(
   task_id="Gaia20Hand_Reorient_Light",
   env_cfg=gaia20_hand_reorient_env_cfg(num_envs=4096),
   play_env_cfg=gaia20_hand_reorient_env_cfg(play=True),

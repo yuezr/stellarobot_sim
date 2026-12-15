@@ -8,7 +8,7 @@ import torch
 from mjlab.entity import Entity
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.sensor import ContactSensor
-from mjlab.utils.lab_api.math import quat_error_magnitude
+from mjlab.utils.lab_api.math import quat_apply_inverse, quat_error_magnitude
 
 from stella_reorientation.tasks.reorient.mdp.event_impl.state import (
   get_reorient_event_state,
@@ -294,6 +294,81 @@ def tip_slide_penalty(
     rel_vel = rel_vel[:, :n]
 
   return torch.sum(rel_vel * in_contact, dim=-1)
+
+
+def _thumb_index_motion(env, robot_cfg: SceneEntityCfg, object_cfg: SceneEntityCfg):
+  """Gaia20 right palm. +X is depth above the palm, +Y exits toward the thumb.
+
+  Approximate the opening by the two segments from the proximal hinges to
+  the fingertips. At the cube's depth, find the nearest point between the
+  two edges in the XZ plane. All positions below are relative to cube centre.
+  """
+  hand = env.scene[robot_cfg.name].data
+  cube = env.scene[object_cfg.name].data
+  palm_id, thumb_id, index_id = robot_cfg.body_ids
+  poses = hand.body_link_pose_w
+  palm = poses[:, palm_id]
+  twist = hand.body_link_vel_w[:, palm_id]
+  # Subtract the rigid palm velocity at the cube, including mount tilt.
+  vel = (
+    cube.root_link_lin_vel_w
+    - twist[:, :3]
+    - torch.linalg.cross(twist[:, 3:], cube.root_link_pos_w - palm[:, :3])
+  )
+  outward = quat_apply_inverse(palm[:, 3:], vel)[:, 1]
+
+  roots = torch.stack((poses[:, thumb_id, :3], poses[:, index_id, :3]), dim=1)
+  tips = hand.site_pos_w[:, robot_cfg.site_ids]
+  points = torch.cat((roots, tips), dim=1) - cube.root_link_pos_w[:, None, :]
+  local = quat_apply_inverse(palm[:, None, 3:].expand(-1, 4, -1), points)
+  root, tip = local.chunk(2, dim=1)
+  depth = tip[..., 0] - root[..., 0]
+  # Project onto finite segments, including folded or coincident fingers.
+  t = (-root[..., 0] * depth / depth.square().clamp_min(1e-6)).clamp(0, 1)
+  thumb, index = torch.lerp(root, tip, t[..., None]).unbind(dim=1)
+  span = index - thumb
+  xz = span[:, ::2]
+  fraction = -(thumb[:, ::2] * xz).sum(-1) / xz.square().sum(-1).clamp_min(1e-6)
+  offset = torch.lerp(thumb, index, fraction.clamp(0, 1)[:, None])
+  # Fade out within one cube half-width beyond the opening's perimeter.
+  overlap = (1 - torch.linalg.vector_norm(offset[:, ::2], dim=-1) / 0.025).clamp(0, 1)
+  return outward, offset[:, 1], overlap
+
+
+def thumb_index_outward_speed(
+  env,
+  robot_cfg: SceneEntityCfg,
+  object_cfg: SceneEntityCfg = _DEFAULT_OBJECT_CFG,
+  speed_threshold: float = 0.10,
+  speed_span: float = 0.30,
+) -> torch.Tensor:
+  """Bounded penalty for fast outward motion toward the thumb-index opening."""
+  speed, distance, overlap = _thumb_index_motion(env, robot_cfg, object_cfg)
+  # Start braking within 60 mm inside the hand. Fade once the centre passes.
+  approach = (1 - distance.clamp_min(0) / 0.060).clamp(0, 1)
+  passed = (1 + distance / 0.025).clamp(0, 1)
+  excess = ((speed - speed_threshold) / speed_span).clamp(0, 1)
+  return overlap * approach * passed * excess.square()
+
+
+def thumb_index_support_loss(
+  env,
+  robot_cfg: SceneEntityCfg,
+  object_cfg: SceneEntityCfg = _DEFAULT_OBJECT_CFG,
+  proximity: float = 0.030,
+) -> torch.Tensor:
+  """Penalize outward passage with fewer than two independent support regions."""
+  speed, distance, overlap = _thumb_index_motion(env, robot_cfg, object_cfg)
+  proximal = env.scene["palm_object_found"].data.found
+  distal = env.scene["distal_finger_object_found"].data.found
+  # Gaia20 sensor order: palm, then links 1/2 per finger. The second
+  # sensor has links 3/4 in the same finger order. Count each finger once.
+  fingers = ((proximal[:, 1:] > 0) | (distal > 0)).reshape(-1, 5, 2).any(-1)
+  supports = fingers.sum(-1) + (proximal[:, 0] > 0)
+  deficit = (1.0 - 0.5 * supports.float()).clamp_min(0)
+  near = (1 - distance.abs() / proximity).clamp(0, 1)
+  leaving = (speed / 0.05).clamp(0, 1)
+  return overlap * near * leaving * deficit
 
 
 def hold_escalation_value(

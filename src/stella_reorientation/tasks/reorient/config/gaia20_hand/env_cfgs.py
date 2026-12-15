@@ -4,6 +4,7 @@
 
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 
 from stella_reorientation.assets.objects.inhand_object.object_cfg import (
@@ -71,7 +72,7 @@ _GAIA20_RESET_JOINT_POSITION_RANGE = {
 
 
 def gaia20_hand_reorient_env_cfg(
-  play: bool = False, num_envs: int = 8192
+  play: bool = False, num_envs: int = 8192, *, thumb_index_rewards: bool = False
 ) -> ManagerBasedRlEnvCfg:
   """Create the Gaia20 Hand reorientation task configuration."""
   cfg = make_reorient_env_cfg(
@@ -98,6 +99,24 @@ def gaia20_hand_reorient_env_cfg(
   cfg.scene.entities["robot"].init_state = GAIA20_REORIENT_ROBOT_INIT_STATE
   cfg.scene.entities["object"].init_state = GAIA20_REORIENT_CUBE_INIT_STATE
   cfg.viewer.body_name = "right_palm_link"
+
+  if thumb_index_rewards:
+    for name, func, weight in (
+      ("thumb_index_outward_speed", mdp.thumb_index_outward_speed, -3.0),
+      ("thumb_index_support_loss", mdp.thumb_index_support_loss, -6.0),
+    ):
+      cfg.rewards[name] = RewardTermCfg(
+        func=func,
+        weight=weight,
+        params={
+          "robot_cfg": SceneEntityCfg(
+            "robot",
+            body_names=("right_palm_link", "right_thumb_link_2", "right_index_link_2"),
+            site_names=("right_thumb_tip", "right_index_tip"),
+            preserve_order=True,
+          ),
+        },
+      )
 
   cfg.events["contact_params_palm_thumb"] = EventTermCfg(
     mode="startup",
