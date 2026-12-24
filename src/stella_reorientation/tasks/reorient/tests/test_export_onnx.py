@@ -6,7 +6,18 @@ import onnxruntime as ort
 import torch
 import torch.nn as nn
 from rsl_rl.modules.distribution import _MeanSliceDeterministicOutput
+
 from stella_reorientation.tasks.reorient.tooling import onnx_export_core as export_onnx
+
+
+def test_control_period_uses_mujoco_timestep_and_supports_legacy_sim():
+  for decimation, sim in (
+    (50, {"mujoco": {"timestep": 0.001}}),
+    (5, {"mujoco": {"timestep": 0.01}}),
+    (10, {"timestep": 0.005}),
+  ):
+    cfg = export_onnx._build_config("", {"decimation": decimation, "sim": sim})
+    assert cfg["ctrl_dt"] == 0.05
 
 
 def test_build_architecture_supports_new_rsl_rl_actor_state_dict():

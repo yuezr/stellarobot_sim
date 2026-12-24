@@ -12,6 +12,7 @@ from mjlab.rl import (
 def gaia20_hand_reorient_ppo_runner_cfg(
   run_name: str = "Reorient",
   max_iterations: int = 5000,
+  save_interval: int = 50,
 ) -> RslRlOnPolicyRunnerCfg:
   return RslRlOnPolicyRunnerCfg(
     obs_groups={"actor": ("policy",), "critic": ("critic",)},
@@ -47,7 +48,7 @@ def gaia20_hand_reorient_ppo_runner_cfg(
     logger="wandb",
     wandb_project="gaia20_reorient_mjlab",
     run_name=run_name,
-    save_interval=50,
+    save_interval=save_interval,
     num_steps_per_env=40,
     max_iterations=max_iterations,
   )

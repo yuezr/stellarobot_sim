@@ -19,6 +19,9 @@ from stella_reorientation.tasks.reorient.config.gaia20_hand.gaia20_constants imp
   GAIA20_REORIENT_ROBOT_INIT_STATE,
 )
 from stella_reorientation.tasks.reorient.reorient_env_cfg import make_reorient_env_cfg
+from stella_reorientation.tasks.reorient.tooling.gaia20_backlash import (
+  configure_backlash_training,
+)
 
 _GAIA20_FINGERS = r"(thumb|index|middle|ring|little)"
 _GAIA20_NON_THUMB_FINGERS = r"(index|middle|ring|little)"
@@ -137,4 +140,10 @@ def gaia20_hand_reorient_env_cfg(
   if not play:
     cfg.events.pop("geom_size_curriculum_event", None)
 
+  return cfg
+
+
+def gaia20_backlash_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  cfg = gaia20_hand_reorient_env_cfg(play=play, thumb_index_rewards=True)
+  configure_backlash_training(cfg, play=play)
   return cfg

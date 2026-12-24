@@ -320,7 +320,13 @@ def _build_config(run_dir: str, env_cfg: dict[str, Any] | None) -> dict[str, Any
   sim_cfg = env_cfg.get("sim", {})
   timestep = 0.01
   if isinstance(sim_cfg, dict):
-    timestep = float(sim_cfg.get("timestep", 0.01))
+    # mjlab serializes the physics timestep under sim.mujoco. Older runs
+    # may have a flat sim.timestep instead.
+    mujoco_cfg = sim_cfg.get("mujoco")
+    if isinstance(mujoco_cfg, dict) and "timestep" in mujoco_cfg:
+      timestep = float(mujoco_cfg["timestep"])
+    else:
+      timestep = float(sim_cfg.get("timestep", 0.01))
   config["ctrl_dt"] = decimation * timestep
 
   observations = env_cfg.get("observations", {})

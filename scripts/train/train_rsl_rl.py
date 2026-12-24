@@ -7,6 +7,8 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import signal
+import subprocess
 import sys
 from dataclasses import asdict, replace
 from datetime import datetime
@@ -58,7 +60,13 @@ def _maybe_force_cpu_when_cuda_unavailable(
   )
 
 
-def _run_train(task_id: str, cfg: TrainConfig, log_dir: Path) -> None:
+def _run_train(
+  task_id: str,
+  cfg: TrainConfig,
+  log_dir: Path,
+  fresh_optimizer: bool = False,
+  resume_next: bool = False,
+) -> None:
   cuda_visible = os.environ.get("CUDA_VISIBLE_DEVICES", "")
   if cuda_visible == "":
     device = "cpu"
@@ -139,7 +147,23 @@ def _run_train(task_id: str, cfg: TrainConfig, log_dir: Path) -> None:
   runner.add_git_repo_to_log(__file__)
   if resume_path is not None:
     print(f"[INFO]: Loading model checkpoint from: {resume_path}")
-    runner.load(str(resume_path))
+    if fresh_optimizer:
+      runner.load(
+        str(resume_path),
+        load_cfg={"actor": True, "critic": True, "iteration": True, "rnd": True},
+        map_location=device,
+      )
+      print(f"[INFO] Fresh optimizer, lr={runner.alg.optimizer.param_groups[0]['lr']}")
+    else:
+      runner.load(str(resume_path))
+      if resume_next:
+        # The checkpoint is saved after the optimizer update for that iteration.
+        runner.current_learning_iteration += 1
+        print(
+          f"[INFO] Resuming at iteration {runner.current_learning_iteration}, "
+          f"save interval={cfg.agent.save_interval}, "
+          f"optimizer lr={runner.alg.optimizer.param_groups[0]['lr']}"
+        )
 
   runner.learn(
     num_learning_iterations=cfg.agent.max_iterations, init_at_random_ep_len=True
@@ -148,7 +172,12 @@ def _run_train(task_id: str, cfg: TrainConfig, log_dir: Path) -> None:
   env.close()
 
 
-def _launch_training(task_id: str, cfg: TrainConfig) -> None:
+def _launch_training(
+  task_id: str,
+  cfg: TrainConfig,
+  fresh_optimizer: bool = False,
+  resume_next: bool = False,
+) -> None:
   log_root_path = Path("logs") / "rsl_rl" / cfg.agent.experiment_name
   log_root_path.resolve()
   log_dir_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -165,7 +194,7 @@ def _launch_training(task_id: str, cfg: TrainConfig) -> None:
   os.environ["MUJOCO_GL"] = "egl"
 
   if num_gpus <= 1:
-    _run_train(task_id, cfg, log_dir)
+    _run_train(task_id, cfg, log_dir, fresh_optimizer, resume_next)
   else:
     import torchrunx
 
@@ -183,12 +212,53 @@ def _launch_training(task_id: str, cfg: TrainConfig) -> None:
       workers_per_host=num_gpus,
       backend=None,
       copy_env_vars=torchrunx.DEFAULT_ENV_VARS_FOR_COPY + ("MUJOCO*",),
-    ).run(_run_train, task_id, cfg, log_dir)
+    ).run(_run_train, task_id, cfg, log_dir, fresh_optimizer, resume_next)
+
+
+def _restart_background_run(log: Path, task_id: str, cfg: TrainConfig) -> None:
+  """Release the GPU only for the matching local run being resumed (Linux)."""
+  import psutil
+  import torch
+
+  root = Path("logs/rsl_rl") / cfg.agent.experiment_name
+  checkpoint = get_checkpoint_path(root, cfg.agent.load_run, cfg.agent.load_checkpoint)
+  if (
+    log.resolve().parent != Path("logs/train").resolve()
+    or not log.name.endswith(f"_{task_id}.log")
+    or f"[INFO] Logging experiment in directory: {checkpoint.parent}"
+    not in log.read_text().splitlines()
+  ):
+    raise ValueError("The checkpoint and background log must belong to the same run")
+  state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+  if not all(
+    k in state
+    for k in ("actor_state_dict", "critic_state_dict", "optimizer_state_dict", "iter")
+  ):
+    raise ValueError("Incomplete PPO checkpoint")
+  pid = int(log.with_suffix(".pid").read_text())
+  # psutil also checks process creation time before sending a signal.
+  job = psutil.Process(pid)
+  if (
+    job.uids().real != os.getuid()
+    or os.getsid(pid) != pid
+    or not Path(f"/proc/{pid}/fd/1").samefile(log)
+    or not Path(job.cwd()).samefile(Path.cwd())
+    or job.cmdline()[1:5] != ["-u", str(Path(__file__).resolve()), "--task", task_id]
+  ):
+    raise RuntimeError("The saved PID does not match this background training job")
+  print(f"[INFO] Restarting PID {pid} from {checkpoint}", flush=True)
+  job.send_signal(signal.SIGINT)
+  job.wait(timeout=60)
 
 
 def main() -> None:
   parser = argparse.ArgumentParser(add_help=False)
   parser.add_argument("--task", type=str, default=None)
+  parser.add_argument("--require-gpu", action="store_true")
+  parser.add_argument("--fresh-optimizer", action="store_true")
+  parser.add_argument("--resume-next", action="store_true")
+  parser.add_argument("--background", action="store_true")
+  parser.add_argument("--restart-log", type=Path)
   known, remaining = parser.parse_known_args()
 
   task_from_equals, tyro_args, overrides = split_special_args(remaining)
@@ -198,7 +268,9 @@ def main() -> None:
     task_aliases=DEFAULT_TASK_ALIASES,
     all_tasks=list_tasks(),
   )
-  prepared_env_cfg, prepared_agent_cfg = prepare_task_cfgs(task_id, overrides, play=False)
+  prepared_env_cfg, prepared_agent_cfg = prepare_task_cfgs(
+    task_id, overrides, play=False
+  )
 
   cfg = tyro.cli(
     TrainConfig,
@@ -212,10 +284,49 @@ def main() -> None:
     config=mjlab.TYRO_FLAGS,
   )
 
+  if known.fresh_optimizer and not cfg.agent.resume:
+    parser.error("--fresh-optimizer requires agent.resume=true")
+  if known.resume_next and (not cfg.agent.resume or known.fresh_optimizer):
+    parser.error("--resume-next requires a full optimizer resume")
+  if known.restart_log and (
+    not known.background or not known.resume_next or cfg.wandb_run_path is not None
+  ):
+    parser.error("--restart-log requires --background --resume-next and a local run")
+  if known.require_gpu and (
+    not cfg.gpu_ids or not _cuda_device_count() or not select_gpus(cfg.gpu_ids)[1]
+  ):
+    parser.error("No selected CUDA device. CPU fallback is disabled.")
+  if known.background:
+    log = Path("logs/train") / f"{datetime.now():%Y%m%d_%H%M%S_%f}_{task_id}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    args = [arg for arg in sys.argv[1:] if arg != "--background"]
+    if known.restart_log:
+      if "--restart-log" in args:
+        idx = args.index("--restart-log")
+        del args[idx : idx + 2]
+      else:
+        args = [arg for arg in args if not arg.startswith("--restart-log=")]
+      _restart_background_run(known.restart_log, task_id, cfg)
+    with log.open("x") as output:
+      job = subprocess.Popen(
+        [sys.executable, "-u", str(Path(__file__).resolve()), *args],
+        start_new_session=True,
+        stdin=subprocess.DEVNULL,
+        stdout=output,
+        stderr=subprocess.STDOUT,
+      )
+    log.with_suffix(".pid").write_text(f"{job.pid}\n")
+    print(f"[INFO] Training PID={job.pid}, log={log.resolve()}")
+    return
   changed, cfg, message = _maybe_force_cpu_when_cuda_unavailable(cfg)
   if changed and message is not None:
     print(message)
-  _launch_training(task_id=task_id, cfg=cfg)
+  _launch_training(
+    task_id=task_id,
+    cfg=cfg,
+    fresh_optimizer=known.fresh_optimizer,
+    resume_next=known.resume_next,
+  )
 
 
 if __name__ == "__main__":

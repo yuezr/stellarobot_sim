@@ -15,14 +15,19 @@ from functools import partial
 
 import mujoco
 import numpy as np
+import torch
 from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.managers.event_manager import EventTermCfg, requires_model_fields
+from mjlab.managers.metrics_manager import MetricsTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 
 from stella_reorientation.assets.robots.gaiahand20_right.tag_mount import (
   BASE_NAME,
   MESH_POS,
+  MOUNT_JOINTS,
   Mount,
 )
+from stella_reorientation.tasks.reorient.mdp.event_utils import resolve_env_ids
 
 # Relative widths for a sensitivity test, not measured hardware parameters.
 FINGER_SCALES = {
@@ -37,6 +42,7 @@ PHYSICS_DT = 0.001
 ORIGINAL_JOINTS = tuple(
   f"right_{finger}_joint_{i}" for finger in FINGER_SCALES for i in range(1, 5)
 )
+PLAY_JOINTS = tuple(f"play_{finger}_{i}" for finger in FINGER_SCALES for i in ROOT_AXES)
 
 
 def gap_widths_deg(max_gap_deg: float) -> dict[str, float]:
@@ -108,7 +114,7 @@ def configure_passive_play(
   mount: Mount | None = None,
   level: bool = False,
 ) -> None:
-  """Configure a fresh play config, including the matched zero-gap control."""
+  """Add physical play to a fresh configuration, preserving the policy period."""
   gap_widths_deg(max_gap_deg)
   control_dt = cfg.sim.mujoco.timestep * cfg.decimation
   decimation = round(control_dt / PHYSICS_DT)
@@ -163,3 +169,91 @@ def configure_passive_play(
       "robot", joint_names=ORIGINAL_JOINTS, preserve_order=True
     )
   critic["dr_params"].params["robot_cfg"].joint_names = ORIGINAL_JOINTS
+
+
+@requires_model_fields("jnt_range")
+def randomize_backlash(
+  env, env_ids, asset_cfg: SceneEntityCfg, nominal_fraction: float
+) -> None:
+  """Resample physical stop limits only for the worlds starting an episode.
+
+  Wear scales both stops symmetrically. All fingers share a wear level and
+  retain their relative widths. The stand has an independent wear level.
+  Zero-width stops approximate rigid coupling within the solver tolerance.
+  """
+  if not 0 <= nominal_fraction <= 1:
+    raise ValueError("nominal_fraction must be between zero and one")
+  ids = resolve_env_ids(env, env_ids)
+  if not ids.numel():
+    return
+  robot = env.scene[asset_cfg.name]
+  joints = robot.indexing.joint_ids[asset_cfg.joint_ids].long()
+  limits = env.sim.model.jnt_range
+  if limits.shape[0] != env.num_envs:
+    raise RuntimeError("Backlash needs independent joint ranges in each world")
+  # Always start with compiled limits, avoiding cumulative shrinkage at reset.
+  maximum = env.sim.get_default_field("jnt_range")[joints]
+  samples = torch.rand(ids.numel(), 3, device=env.device)
+  worn = samples[:, 0:1] >= nominal_fraction
+  scales = torch.cat(
+    (
+      samples[:, 1:2].expand(-1, len(PLAY_JOINTS)),
+      samples[:, 2:3].expand(-1, len(MOUNT_JOINTS)),
+    ),
+    dim=1,
+  )
+  limits[ids[:, None], joints] = maximum * (scales * worn).unsqueeze(-1)
+  if ids.numel() == env.num_envs:
+    widths = torch.rad2deg(limits[:, joints, 1] - limits[:, joints, 0])
+    print(
+      f"[backlash] nominal={(widths[:, 0] == 0).sum().item()}/{env.num_envs}, "
+      f"max full travel (deg) by finger and mount: "
+      f"{widths.amax(dim=0)[::2].tolist()}",
+      flush=True,
+    )
+
+
+def _mean_deflection_deg(env, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+  angles = env.scene[asset_cfg.name].data.joint_pos[:, asset_cfg.joint_ids]
+  return torch.rad2deg(angles.abs().mean(dim=1))
+
+
+def configure_backlash_training(
+  cfg: ManagerBasedRlEnvCfg, *, play: bool = False
+) -> None:
+  """Train on a mix of wear levels. Native play uses fixed 4° / 2° gaps."""
+  configure_passive_play(cfg, 4.0 if play else 6.0, mount=Mount(2.0))
+  for name, joints in (
+    ("thumb_index_play_deg", PLAY_JOINTS[:4]),
+    ("mount_tilt_deg", MOUNT_JOINTS),
+  ):
+    cfg.metrics[name] = MetricsTermCfg(
+      func=_mean_deflection_deg,
+      params={"asset_cfg": SceneEntityCfg("robot", joint_names=joints)},
+    )
+  if play:
+    return
+  # The virtual hinges are neither motor shafts nor encoder channels.
+  for name in (
+    "robot_dof_damping",
+    "robot_dof_armature",
+    "robot_dof_frictionloss",
+    "encoder_bias",
+  ):
+    cfg.events[name].params["asset_cfg"] = SceneEntityCfg(
+      "robot", joint_names=ORIGINAL_JOINTS, preserve_order=True
+    )
+  for name in ("robot_link_mass", "robot_link_inertia"):
+    cfg.events[name].params["asset_cfg"] = SceneEntityCfg(
+      "robot", body_names=(rf"(?!{BASE_NAME}$).*",)
+    )
+  cfg.events["backlash"] = EventTermCfg(
+    mode="reset",
+    func=randomize_backlash,
+    params={
+      "asset_cfg": SceneEntityCfg(
+        "robot", joint_names=PLAY_JOINTS + MOUNT_JOINTS, preserve_order=True
+      ),
+      "nominal_fraction": 0.15,
+    },
+  )
