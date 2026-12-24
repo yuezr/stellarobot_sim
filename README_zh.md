@@ -4,6 +4,8 @@
 
 Stellarobot 灵巧手重定向任务的强化学习训练、测评、机器人模型与 sim-to-real 真机部署仓库。当前支持 Gaia20 和 Pantheon15Q，训练框架基于 [mjlab](https://github.com/mujocolab/mjlab)、MuJoCo 与 RSL-RL。
 
+[Gaia20 方块重定向 · 两轮虎口奖励改进、背隙训练和 4999 / 5580 / 6080 仿真对照](docs/gaia20_wear_v2_zh.md)
+
 ## 支持的模型
 
 | 灵巧手 | 任务 ID | URDF | MJCF |

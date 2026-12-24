@@ -2,6 +2,8 @@
 
 Reinforcement-learning training, evaluation, robot models, and sim-to-real deployment for Stellarobot dexterous-hand reorientation tasks. The repository supports Gaia20 and Pantheon15Q on [mjlab](https://github.com/mujocolab/mjlab), MuJoCo, and RSL-RL.
 
+[Gaia20 cube reorientation · two reward revisions, backlash training and simulation results (中文)](docs/gaia20_wear_v2_zh.md)
+
 ## Supported Models
 
 | Hand | Task ID | URDF | MJCF |

@@ -296,7 +296,7 @@ def tip_slide_penalty(
   return torch.sum(rel_vel * in_contact, dim=-1)
 
 
-def _thumb_index_motion(env, robot_cfg: SceneEntityCfg, object_cfg: SceneEntityCfg):
+def _thumb_index_section(env, robot_cfg: SceneEntityCfg, object_cfg: SceneEntityCfg):
   """Gaia20 right palm. +X is depth above the palm, +Y exits toward the thumb.
 
   Approximate the opening by the two segments from the proximal hinges to
@@ -315,7 +315,7 @@ def _thumb_index_motion(env, robot_cfg: SceneEntityCfg, object_cfg: SceneEntityC
     - twist[:, :3]
     - torch.linalg.cross(twist[:, 3:], cube.root_link_pos_w - palm[:, :3])
   )
-  outward = quat_apply_inverse(palm[:, 3:], vel)[:, 1]
+  relative_vel = quat_apply_inverse(palm[:, 3:], vel)
 
   roots = torch.stack((poses[:, thumb_id, :3], poses[:, index_id, :3]), dim=1)
   tips = hand.site_pos_w[:, robot_cfg.site_ids]
@@ -326,6 +326,12 @@ def _thumb_index_motion(env, robot_cfg: SceneEntityCfg, object_cfg: SceneEntityC
   # Project onto finite segments, including folded or coincident fingers.
   t = (-root[..., 0] * depth / depth.square().clamp_min(1e-6)).clamp(0, 1)
   thumb, index = torch.lerp(root, tip, t[..., None]).unbind(dim=1)
+  return palm[:, 3:], relative_vel, thumb, index, root.mean(dim=1)
+
+
+def _thumb_index_motion(env, robot_cfg: SceneEntityCfg, object_cfg: SceneEntityCfg):
+  _, relative_vel, thumb, index, _ = _thumb_index_section(env, robot_cfg, object_cfg)
+  outward = relative_vel[:, 1]
   span = index - thumb
   xz = span[:, ::2]
   fraction = -(thumb[:, ::2] * xz).sum(-1) / xz.square().sum(-1).clamp_min(1e-6)

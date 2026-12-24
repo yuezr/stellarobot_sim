@@ -255,6 +255,24 @@ def main() -> None:
   parser = argparse.ArgumentParser(add_help=False)
   parser.add_argument("--task", type=str, default=None)
   parser.add_argument("--require-gpu", action="store_true")
+  parser.add_argument("--validate-only", action="store_true")
+  parser.add_argument("--level-mount", action="store_true")
+  parser.add_argument("--record-validation", action="store_true")
+  parser.add_argument(
+    "--feedback-case",
+    choices=(
+      "clean",
+      "echo",
+      "vision",
+      "both",
+      "deploy50",
+      "deploy55",
+      "deploy65",
+      "simnorm65",
+      "raw65",
+    ),
+    help="Frozen Gaia20 backlash validation with paired goals and deployment observations",
+  )
   parser.add_argument("--fresh-optimizer", action="store_true")
   parser.add_argument("--resume-next", action="store_true")
   parser.add_argument("--background", action="store_true")
@@ -269,7 +287,7 @@ def main() -> None:
     all_tasks=list_tasks(),
   )
   prepared_env_cfg, prepared_agent_cfg = prepare_task_cfgs(
-    task_id, overrides, play=False
+    task_id, overrides, play=known.validate_only
   )
 
   cfg = tyro.cli(
@@ -284,6 +302,48 @@ def main() -> None:
     config=mjlab.TYRO_FLAGS,
   )
 
+  if known.record_validation and not known.validate_only:
+    parser.error("--record-validation requires --validate-only")
+  if known.feedback_case and not (known.validate_only and known.level_mount):
+    parser.error("--feedback-case requires --validate-only --level-mount")
+  backlash_tasks = ("Gaia20Hand_Reorient_Backlash", "Gaia20Hand_Reorient_BacklashV2")
+  if known.level_mount and (not known.validate_only or task_id not in backlash_tasks):
+    parser.error("--level-mount is only supported for Gaia20 backlash validation")
+  if known.validate_only:
+    if task_id not in ("Gaia20Hand_Reorient", *backlash_tasks):
+      parser.error("Validation supports Gaia20 cube reorientation tasks only")
+    if (
+      known.restart_log
+      or known.resume_next
+      or known.fresh_optimizer
+      or known.background
+    ):
+      parser.error("Validation cannot restart or modify a training run")
+    if not cfg.agent.resume or cfg.wandb_run_path:
+      parser.error("Use agent.resume=true and a local checkpoint for validation")
+    if not cfg.gpu_ids or not _cuda_device_count():
+      parser.error("GPU validation requires CUDA")
+    gpus, count = select_gpus(cfg.gpu_ids)
+    if not gpus or count != 1:
+      parser.error("Select one GPU for validation")
+    os.environ["CUDA_VISIBLE_DEVICES"] = str(gpus[0])
+    root = Path("logs/rsl_rl") / cfg.agent.experiment_name
+    checkpoint = get_checkpoint_path(
+      root, cfg.agent.load_run, cfg.agent.load_checkpoint
+    )
+    from stella_reorientation.tasks.reorient.tooling.gaia20_eval import (
+      validate_checkpoint,
+    )
+
+    validate_checkpoint(
+      task_id,
+      cfg,
+      checkpoint,
+      level_mount=known.level_mount,
+      record=known.record_validation,
+      feedback_case=known.feedback_case,
+    )
+    return
   if known.fresh_optimizer and not cfg.agent.resume:
     parser.error("--fresh-optimizer requires agent.resume=true")
   if known.resume_next and (not cfg.agent.resume or known.fresh_optimizer):

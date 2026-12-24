@@ -53,8 +53,10 @@ def gap_widths_deg(max_gap_deg: float) -> dict[str, float]:
 
 
 def _spec_with_play(
-  make_spec: Callable[[], mujoco.MjSpec], max_gap_deg: float
+  make_spec: Callable[[], mujoco.MjSpec], max_gap_deg: float, damping: float = 0.0
 ) -> mujoco.MjSpec:
+  if not math.isfinite(damping) or damping < 0:
+    raise ValueError("Passive hinge damping must be finite and nonnegative")
   spec = make_spec()
   for finger, width in gap_widths_deg(max_gap_deg).items():
     half = math.radians(width) / 2
@@ -75,7 +77,7 @@ def _spec_with_play(
         pos=motor.pos,
         axis=motor.axis,
         armature=0.0,
-        damping=0.0,
+        damping=damping,
         stiffness=0.0,
         frictionloss=0.0,
         limited=True,
@@ -113,6 +115,7 @@ def configure_passive_play(
   *,
   mount: Mount | None = None,
   level: bool = False,
+  damping: float = 0.0,
 ) -> None:
   """Add physical play to a fresh configuration, preserving the policy period."""
   gap_widths_deg(max_gap_deg)
@@ -126,7 +129,7 @@ def configure_passive_play(
   if level:
     _level_mount(cfg)
   if max_gap_deg > 0:
-    robot.spec_fn = partial(_spec_with_play, robot.spec_fn, max_gap_deg)
+    robot.spec_fn = partial(_spec_with_play, robot.spec_fn, max_gap_deg, damping)
   if mount is not None:
     robot.spec_fn = partial(mount.wrap, robot.spec_fn, PHYSICS_DT)
     cfg.viewer.body_name = BASE_NAME
@@ -218,11 +221,95 @@ def _mean_deflection_deg(env, asset_cfg: SceneEntityCfg) -> torch.Tensor:
   return torch.rad2deg(angles.abs().mean(dim=1))
 
 
+# Trial joint drag in N m s/rad. No spring or additional command deadband.
+PASSIVE_DRAG = 0.00025
+
+
+def wear_limits(maximum, draws, nominal_fraction, *, fixed_width):
+  """Full stroke per axis with unequal distances to the two stops.
+
+  A shared wear component preserves correlations across the hand. Each
+  finger and axis can deviate from it, with independent mounting wear.
+  The zero pose must always be inside the clearance after reset.
+  """
+  if not 0 <= nominal_fraction <= 1:
+    raise ValueError("Expected a fraction in [0, 1]")
+  if maximum.shape != (12, 2) or draws.shape[1] != 29:
+    raise ValueError("Expected ten passive axes and two mount axes")
+  # 1 nominal draw, 1 shared draw, 5 finger draws, 10 axis draws,
+  # 2 mount draws and 10 asymmetric splits.
+  fingers = draws[:, 2:7].repeat_interleave(2, dim=1)
+  scales = torch.cat(
+    (
+      0.55 * draws[:, 1:2] + 0.30 * fingers + 0.15 * draws[:, 7:17],
+      draws[:, 17:19],
+    ),
+    dim=1,
+  )
+  if fixed_width:
+    scales = torch.ones_like(scales)
+  else:
+    scales = scales * (draws[:, :1] >= nominal_fraction)
+  half = maximum[:, 1] * scales
+  center = torch.zeros_like(half)
+  # Keep the specified full travel, splitting it 35:65 to 65:35.
+  center[:, :10] = half[:, :10] * (draws[:, 19:] - 0.5) * 0.6
+  return torch.stack((center - half, center + half), dim=-1)
+
+
+@requires_model_fields("jnt_range")
+def randomize_wear(
+  env, env_ids, asset_cfg: SceneEntityCfg, nominal_fraction: float, fixed_width: bool
+) -> None:
+  ids = resolve_env_ids(env, env_ids)
+  if not ids.numel():
+    return
+  robot = env.scene[asset_cfg.name]
+  joints = robot.indexing.joint_ids[asset_cfg.joint_ids].long()
+  limits = env.sim.model.jnt_range
+  if limits.shape[0] != env.num_envs:
+    raise RuntimeError("Expected per-world stop limits")
+  if fixed_width:
+    # The same evaluation world keeps its stop bias across resets. Use a
+    # private generator so the original grasp and goal RNG streams are intact.
+    if not hasattr(env, "_gaia20_wear_draws"):
+      generator = torch.Generator(device=env.device).manual_seed(
+        int(env.cfg.seed or 0) + 29001
+      )
+      env._gaia20_wear_draws = torch.rand(
+        env.num_envs, 29, generator=generator, device=env.device
+      )
+    draws = env._gaia20_wear_draws[ids]
+  else:
+    draws = torch.rand(ids.numel(), 29, device=env.device)
+  maximum = env.sim.get_default_field("jnt_range")[joints]
+  limits[ids[:, None], joints] = wear_limits(
+    maximum, draws, nominal_fraction, fixed_width=fixed_width
+  )
+
+
 def configure_backlash_training(
-  cfg: ManagerBasedRlEnvCfg, *, play: bool = False
+  cfg: ManagerBasedRlEnvCfg, *, play: bool = False, wear_v2: bool = False
 ) -> None:
   """Train on a mix of wear levels. Native play uses fixed 4° / 2° gaps."""
-  configure_passive_play(cfg, 4.0 if play else 6.0, mount=Mount(2.0))
+  configure_passive_play(
+    cfg,
+    4.0 if play else 6.0,
+    mount=Mount(2.0),
+    damping=PASSIVE_DRAG if wear_v2 else 0.0,
+  )
+  if wear_v2:
+    cfg.events["backlash"] = EventTermCfg(
+      mode="reset",
+      func=randomize_wear,
+      params={
+        "asset_cfg": SceneEntityCfg(
+          "robot", joint_names=PLAY_JOINTS + MOUNT_JOINTS, preserve_order=True
+        ),
+        "nominal_fraction": 0.0 if play else 0.15,
+        "fixed_width": play,
+      },
+    )
   for name, joints in (
     ("thumb_index_play_deg", PLAY_JOINTS[:4]),
     ("mount_tilt_deg", MOUNT_JOINTS),
@@ -247,6 +334,8 @@ def configure_backlash_training(
     cfg.events[name].params["asset_cfg"] = SceneEntityCfg(
       "robot", body_names=(rf"(?!{BASE_NAME}$).*",)
     )
+  if wear_v2:
+    return
   cfg.events["backlash"] = EventTermCfg(
     mode="reset",
     func=randomize_backlash,

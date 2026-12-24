@@ -2,10 +2,13 @@
 # Copyright 2026 Stellarobot
 """Gaia20 Hand reorientation environment configuration."""
 
+from dataclasses import replace
+
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.managers.event_manager import EventTermCfg
 from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
 
 from stella_reorientation.assets.objects.inhand_object.object_cfg import (
   get_inhand_object_cfg,
@@ -18,6 +21,7 @@ from stella_reorientation.tasks.reorient.config.gaia20_hand.gaia20_constants imp
   GAIA20_REORIENT_CUBE_INIT_STATE,
   GAIA20_REORIENT_ROBOT_INIT_STATE,
 )
+from stella_reorientation.tasks.reorient.mdp import gaia20_exit
 from stella_reorientation.tasks.reorient.reorient_env_cfg import make_reorient_env_cfg
 from stella_reorientation.tasks.reorient.tooling.gaia20_backlash import (
   configure_backlash_training,
@@ -146,4 +150,37 @@ def gaia20_hand_reorient_env_cfg(
 def gaia20_backlash_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg = gaia20_hand_reorient_env_cfg(play=play, thumb_index_rewards=True)
   configure_backlash_training(cfg, play=play)
+  return cfg
+
+
+def gaia20_backlash_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Experimental clearance and directional support. Preserve policy inputs."""
+  cfg = gaia20_hand_reorient_env_cfg(play=play, thumb_index_rewards=True)
+  configure_backlash_training(cfg, play=play, wear_v2=True)
+  cfg.scene.sensors = tuple(
+    replace(s, history_length=cfg.decimation) if s.name == "palm_object_contact" else s
+    for s in cfg.scene.sensors
+  ) + (
+    ContactSensorCfg(
+      name="finger_cube_impulse",
+      primary=ContactMatch(
+        mode="subtree", pattern=rf"right_{_GAIA20_FINGERS}_link_1", entity="robot"
+      ),
+      secondary=ContactMatch(mode="body", pattern="cube", entity="object"),
+      fields=("force",),
+      reduce="netforce",
+      num_slots=1,
+      history_length=cfg.decimation,
+    ),
+  )
+  for key, func in (
+    ("thumb_index_outward_speed", gaia20_exit.outward_speed),
+    ("thumb_index_support_loss", gaia20_exit.support_loss),
+  ):
+    reward = cfg.rewards[key]
+    reward.func = func
+    reward.params.update(
+      object_cfg=SceneEntityCfg("object", body_names=("cube",), geom_names=("cube",)),
+      lookahead=0.10,
+    )
   return cfg

@@ -6,7 +6,11 @@ from mjlab.tasks.registry import register_mjlab_task
 
 from stella_reorientation.rl.runner import StellaOnPolicyRunner
 
-from .env_cfgs import gaia20_backlash_env_cfg, gaia20_hand_reorient_env_cfg
+from .env_cfgs import (
+  gaia20_backlash_env_cfg,
+  gaia20_backlash_v2_env_cfg,
+  gaia20_hand_reorient_env_cfg,
+)
 from .rsl_rl.ppo import gaia20_hand_reorient_ppo_runner_cfg
 
 register_mjlab_task(
@@ -31,6 +35,16 @@ register_mjlab_task(
   play_env_cfg=gaia20_backlash_env_cfg(play=True),
   rl_cfg=gaia20_hand_reorient_ppo_runner_cfg(
     run_name="Reorient_Backlash", save_interval=500
+  ),
+  runner_cls=StellaOnPolicyRunner,
+)
+
+register_mjlab_task(
+  task_id="Gaia20Hand_Reorient_BacklashV2",
+  env_cfg=gaia20_backlash_v2_env_cfg(),
+  play_env_cfg=gaia20_backlash_v2_env_cfg(play=True),
+  rl_cfg=gaia20_hand_reorient_ppo_runner_cfg(
+    run_name="Reorient_BacklashV2", save_interval=500
   ),
   runner_cls=StellaOnPolicyRunner,
 )
